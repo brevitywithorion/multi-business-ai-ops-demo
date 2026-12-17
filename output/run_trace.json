@@ -1,0 +1,3765 @@
+{
+  "meta": {
+    "mode": "demo",
+    "as_of": "2026-12-14T09:00",
+    "router": "rules",
+    "sandbox": true,
+    "synthetic_data": true,
+    "note": "All writes are staged in a sandbox. Nothing is sent. A person approves every outbound action."
+  },
+  "summary": {
+    "operational_signals": 23,
+    "skill_runs_total": 24,
+    "steps": 31,
+    "tool_calls": 37,
+    "failures": 7,
+    "self_corrected_steps": 2,
+    "repairs": 3,
+    "retries": 6,
+    "fallbacks": 1,
+    "failed_steps": 0,
+    "success_rate": 96.8,
+    "health": "attention",
+    "by_skill": {
+      "ops_triage": {
+        "runs": 13,
+        "steps": 14,
+        "self_corrected": 2,
+        "fallbacks": 0
+      },
+      "crm_hygiene": {
+        "runs": 10,
+        "steps": 16,
+        "self_corrected": 0,
+        "fallbacks": 1
+      },
+      "weekly_ops_reporting": {
+        "runs": 1,
+        "steps": 1,
+        "self_corrected": 0,
+        "fallbacks": 0
+      }
+    },
+    "by_business": {
+      "hvac": {
+        "runs": 11,
+        "steps": 14,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "dental": {
+        "runs": 7,
+        "steps": 9,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "saas": {
+        "runs": 6,
+        "steps": 8,
+        "self_corrected": 0,
+        "fallbacks": 1,
+        "failed": 0
+      }
+    }
+  },
+  "skills": [
+    {
+      "name": "ops_triage",
+      "title": "Ops triage",
+      "description": "Classifies inbox messages, incoming requests and KPI anomalies, then stages the right reply draft, call task, CRM deal or ops-review task.",
+      "handles": [
+        "inbox_message",
+        "kpi_anomaly",
+        "incoming_request"
+      ],
+      "skill_md": "claude-project/skills/ops-triage/SKILL.md",
+      "python_module": "skills/ops_triage.py",
+      "skill_md_exists": true
+    },
+    {
+      "name": "crm_hygiene",
+      "title": "CRM hygiene",
+      "description": "Audits Zoho CRM deals across businesses, flags stale or incomplete deals and produces structured cleanup and follow-up actions.",
+      "handles": [
+        "stalled_deal",
+        "deal_data_gap",
+        "incoming_request"
+      ],
+      "skill_md": "claude-project/skills/crm-hygiene/SKILL.md",
+      "python_module": "skills/crm_hygiene.py",
+      "skill_md_exists": true
+    },
+    {
+      "name": "weekly_ops_reporting",
+      "title": "Weekly ops reporting",
+      "description": "Generates the weekly executive ops brief (Markdown) and the Google Docs append payload across all businesses.",
+      "handles": [
+        "schedule_tick"
+      ],
+      "skill_md": "claude-project/skills/weekly-ops-reporting/SKILL.md",
+      "python_module": "skills/weekly_ops_reporting.py",
+      "skill_md_exists": true
+    }
+  ],
+  "runs": [
+    {
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "kind": "incoming_request",
+      "title": "web_form: We manage a small plaza and need quotes to replace three rooftop units before sp",
+      "priority": "medium",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "lead_intake",
+        "reason": "New inquiry: create a CRM deal when a budget is given, and draft a reply.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "lead_intake",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_deal",
+          "status": "self_corrected",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Deal_Name": "Brookline Plaza: new inquiry",
+                "Stage": "Qualified",
+                "Amount": "$18,000",
+                "Closing_Date": "before spring",
+                "Business_Unit": "hvac",
+                "Account_Name": "Brookline Plaza",
+                "Contact_Name": "Priya Anand",
+                "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+              },
+              "outcome": "error",
+              "error": {
+                "code": "INVALID_DATA",
+                "message": "invalid data: Stage must be picklist",
+                "status": 400,
+                "details": {
+                  "api_name": "Stage",
+                  "expected_data_type": "picklist",
+                  "received": "Qualified",
+                  "allowed_values": [
+                    "Qualification",
+                    "Needs Analysis",
+                    "Proposal Sent",
+                    "Negotiation",
+                    "Closed Won",
+                    "Closed Lost"
+                  ]
+                },
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "validation",
+                "strategy": "repair_payload",
+                "reason": "Field Stage was rejected (expected picklist, got 'Qualified')."
+              },
+              "repair": {
+                "changes": [
+                  {
+                    "field": "Stage",
+                    "from": "Qualified",
+                    "to": "Qualification",
+                    "rule": "picklist_alias"
+                  }
+                ],
+                "by": "rules"
+              }
+            },
+            {
+              "n": 2,
+              "args": {
+                "Deal_Name": "Brookline Plaza: new inquiry",
+                "Stage": "Qualification",
+                "Amount": "$18,000",
+                "Closing_Date": "before spring",
+                "Business_Unit": "hvac",
+                "Account_Name": "Brookline Plaza",
+                "Contact_Name": "Priya Anand",
+                "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+              },
+              "outcome": "error",
+              "error": {
+                "code": "INVALID_DATA",
+                "message": "invalid data: Amount must be double",
+                "status": 400,
+                "details": {
+                  "api_name": "Amount",
+                  "expected_data_type": "double",
+                  "received": "$18,000"
+                },
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "validation",
+                "strategy": "repair_payload",
+                "reason": "Field Amount was rejected (expected double, got '$18,000')."
+              },
+              "repair": {
+                "changes": [
+                  {
+                    "field": "Amount",
+                    "from": "$18,000",
+                    "to": 18000,
+                    "rule": "strip_currency_to_number"
+                  }
+                ],
+                "by": "rules"
+              }
+            },
+            {
+              "n": 3,
+              "args": {
+                "Deal_Name": "Brookline Plaza: new inquiry",
+                "Stage": "Qualification",
+                "Amount": 18000,
+                "Closing_Date": "before spring",
+                "Business_Unit": "hvac",
+                "Account_Name": "Brookline Plaza",
+                "Contact_Name": "Priya Anand",
+                "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+              },
+              "outcome": "error",
+              "error": {
+                "code": "INVALID_DATA",
+                "message": "invalid data: Closing_Date must be date",
+                "status": 400,
+                "details": {
+                  "api_name": "Closing_Date",
+                  "expected_data_type": "date",
+                  "received": "before spring"
+                },
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "validation",
+                "strategy": "repair_payload",
+                "reason": "Field Closing_Date was rejected (expected date, got 'before spring')."
+              },
+              "repair": {
+                "changes": [
+                  {
+                    "field": "Closing_Date",
+                    "from": "before spring",
+                    "to": "2027-03-20",
+                    "rule": "season_spring_start"
+                  }
+                ],
+                "by": "rules"
+              }
+            },
+            {
+              "n": 4,
+              "args": {
+                "Deal_Name": "Brookline Plaza: new inquiry",
+                "Stage": "Qualification",
+                "Amount": 18000,
+                "Closing_Date": "2027-03-20",
+                "Business_Unit": "hvac",
+                "Account_Name": "Brookline Plaza",
+                "Contact_Name": "Priya Anand",
+                "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "deal_0001",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "deal_0001",
+            "status": "created"
+          },
+          "final_args": {
+            "Deal_Name": "Brookline Plaza: new inquiry",
+            "Stage": "Qualification",
+            "Amount": 18000,
+            "Closing_Date": "2027-03-20",
+            "Business_Unit": "hvac",
+            "Account_Name": "Brookline Plaza",
+            "Contact_Name": "Priya Anand",
+            "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+          }
+        },
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "facilities@brookline-plaza.example",
+                "subject": "Re: your request",
+                "business": "hvac",
+                "body": "Hi Priya,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0002",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0002",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "facilities@brookline-plaza.example",
+            "subject": "Re: your request",
+            "business": "hvac",
+            "body": "Hi Priya,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC"
+          }
+        }
+      ],
+      "status": "self_corrected"
+    },
+    {
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "kind": "incoming_request",
+      "title": "web_form: Can we book the aligner consult for my daughter on Tuesday afternoon? Interested",
+      "priority": "medium",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "lead_intake",
+        "reason": "New inquiry: create a CRM deal when a budget is given, and draft a reply.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "lead_intake",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "recovered_after_retry",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "chidi.okafor@mail.example",
+                "subject": "Re: your request",
+                "business": "dental",
+                "body": "Hi Chidi,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nBrightside Family Dental"
+              },
+              "outcome": "error",
+              "error": {
+                "code": "RATE_LIMIT_EXCEEDED",
+                "message": "Too many requests. Retry after 30 seconds.",
+                "status": 429,
+                "details": {},
+                "retry_after": 30
+              },
+              "diagnosis": {
+                "class": "rate_limited",
+                "strategy": "backoff_retry",
+                "reason": "HTTP 429: the server asked us to wait 30s."
+              },
+              "waited_s": 30
+            },
+            {
+              "n": 2,
+              "args": {
+                "to": "chidi.okafor@mail.example",
+                "subject": "Re: your request",
+                "business": "dental",
+                "body": "Hi Chidi,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nBrightside Family Dental"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0003",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0003",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "chidi.okafor@mail.example",
+            "subject": "Re: your request",
+            "business": "dental",
+            "body": "Hi Chidi,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nBrightside Family Dental"
+          }
+        }
+      ],
+      "status": "self_corrected"
+    },
+    {
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "kind": "incoming_request",
+      "title": "manager_message: Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has ha",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_cleanup_request",
+        "reason": "Request asks for a CRM cleanup of a named deal.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_cleanup_request",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "fallback_applied",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Clean up deal: RevOps audit, Lumen Health Tech",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Nadia Frost",
+                "Description": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+                "What_Id": "D-3003"
+              },
+              "outcome": "error",
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "Zoho CRM is temporarily unavailable.",
+                "status": 503,
+                "details": {},
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "transient",
+                "strategy": "retry",
+                "reason": "HTTP 503 is transient: retry with exponential backoff."
+              },
+              "waited_s": 2
+            },
+            {
+              "n": 2,
+              "args": {
+                "Subject": "Clean up deal: RevOps audit, Lumen Health Tech",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Nadia Frost",
+                "Description": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+                "What_Id": "D-3003"
+              },
+              "outcome": "error",
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "Zoho CRM is temporarily unavailable.",
+                "status": 503,
+                "details": {},
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "transient",
+                "strategy": "retry",
+                "reason": "HTTP 503 is transient: retry with exponential backoff."
+              },
+              "waited_s": 4
+            },
+            {
+              "n": 3,
+              "args": {
+                "Subject": "Clean up deal: RevOps audit, Lumen Health Tech",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Nadia Frost",
+                "Description": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+                "What_Id": "D-3003"
+              },
+              "outcome": "error",
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "Zoho CRM is temporarily unavailable.",
+                "status": 503,
+                "details": {},
+                "retry_after": null
+              },
+              "diagnosis": {
+                "class": "transient",
+                "strategy": "fallback",
+                "reason": "3 transient failures in a row: stop retrying and defer the action."
+              }
+            }
+          ],
+          "result": {
+            "id": "deferred_0004",
+            "status": "deferred"
+          },
+          "final_args": {
+            "Subject": "Clean up deal: RevOps audit, Lumen Health Tech",
+            "Due_Date": "2026-12-16",
+            "Priority": "Normal",
+            "Owner": "Nadia Frost",
+            "Description": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+            "What_Id": "D-3003"
+          }
+        }
+      ],
+      "status": "completed_with_fallback"
+    },
+    {
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "kind": "incoming_request",
+      "title": "phone_transcript: Urgent, the heat is out at our house and my child is sick. Please send someone A",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "urgent_escalation",
+        "reason": "Urgent language and a possible safety issue: create a call task, not an email.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "urgent_escalation",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "ops.call_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "customer": "carlos.mendoza@mail.example",
+                "business": "hvac",
+                "priority": "High",
+                "note": "Request R-904 (phone_transcript): Urgent, the heat is out at our house and my child is sick. Please send someone ASAP. Call now."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "call_0005",
+                "status": "call_task_created"
+              }
+            }
+          ],
+          "result": {
+            "id": "call_0005",
+            "status": "call_task_created"
+          },
+          "final_args": {
+            "customer": "carlos.mendoza@mail.example",
+            "business": "hvac",
+            "priority": "High",
+            "note": "Request R-904 (phone_transcript): Urgent, the heat is out at our house and my child is sick. Please send someone ASAP. Call now."
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "No heat since last night!!",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "urgent_escalation",
+        "reason": "urgent message, breach (11.3h of 4h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "urgent_escalation",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "ops.call_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "customer": "mia.torres@mail.example",
+                "business": "hvac",
+                "priority": "High",
+                "note": "No heat since last night!! (11.3h old, window 4h). Call now."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "call_0006",
+                "status": "call_task_created"
+              }
+            }
+          ],
+          "result": {
+            "id": "call_0006",
+            "status": "call_task_created"
+          },
+          "final_args": {
+            "customer": "mia.torres@mail.example",
+            "business": "hvac",
+            "priority": "High",
+            "note": "No heat since last night!! (11.3h old, window 4h). Call now."
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "Quote request: 3 rooftop units",
+      "priority": "medium",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "lead message, at risk (18.5h of 24h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "facilities@brookline-plaza.example",
+                "subject": "Re: Quote request: 3 rooftop units",
+                "business": "hvac",
+                "body": "Hi,\n\nRegarding 'Quote request: 3 rooftop units': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0007",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0007",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "facilities@brookline-plaza.example",
+            "subject": "Re: Quote request: 3 rooftop units",
+            "business": "hvac",
+            "body": "Hi,\n\nRegarding 'Quote request: 3 rooftop units': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "Invoice 8841 question",
+      "priority": "medium",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "billing message, at risk (47.0h of 48h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "ap@riverside-apts.example",
+                "subject": "Re: Invoice 8841 question",
+                "business": "hvac",
+                "body": "Hi,\n\nRegarding 'Invoice 8841 question': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nSummit Comfort HVAC"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0008",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0008",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "ap@riverside-apts.example",
+            "subject": "Re: Invoice 8841 question",
+            "business": "hvac",
+            "body": "Hi,\n\nRegarding 'Invoice 8841 question': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nSummit Comfort HVAC"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "kind": "inbox_message",
+      "title": "Terrible wait time and a billing error",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "complaint message, breach (40.9h of 24h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "pat.nguyen@mail.example",
+                "subject": "Re: Terrible wait time and a billing error",
+                "business": "dental",
+                "body": "Hi,\n\nRegarding 'Terrible wait time and a billing error': Thank you for telling us, and I am sorry about this. I am looking into it personally today and will call or write back with a fix.\n\nBest,\nBrightside Family Dental"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0009",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0009",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "pat.nguyen@mail.example",
+            "subject": "Re: Terrible wait time and a billing error",
+            "business": "dental",
+            "body": "Hi,\n\nRegarding 'Terrible wait time and a billing error': Thank you for telling us, and I am sorry about this. I am looking into it personally today and will call or write back with a fix.\n\nBest,\nBrightside Family Dental"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "kind": "inbox_message",
+      "title": "Insurance pre-auth needed for implant (Chen)",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "billing message, breach (72.0h of 48h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "claims@carrier-example.example",
+                "subject": "Re: Insurance pre-auth needed for implant (Chen)",
+                "business": "dental",
+                "body": "Hi,\n\nRegarding 'Insurance pre-auth needed for implant (Chen)': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nBrightside Family Dental"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0010",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0010",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "claims@carrier-example.example",
+            "subject": "Re: Insurance pre-auth needed for implant (Chen)",
+            "business": "dental",
+            "body": "Hi,\n\nRegarding 'Insurance pre-auth needed for implant (Chen)': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nBrightside Family Dental"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "kind": "inbox_message",
+      "title": "Re: SOW redlines (Fernwood pilot)",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "client message, breach (92.0h of 24h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "helen.park@fernwood-ins.example",
+                "subject": "Re: Re: SOW redlines (Fernwood pilot)",
+                "business": "saas",
+                "body": "Hi,\n\nRegarding 'Re: SOW redlines (Fernwood pilot)': Thanks for the update. I have this on my desk today and will come back with a clear answer.\n\nBest,\nNorthwind Cloud Advisors"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0011",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0011",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "helen.park@fernwood-ins.example",
+            "subject": "Re: Re: SOW redlines (Fernwood pilot)",
+            "business": "saas",
+            "body": "Hi,\n\nRegarding 'Re: SOW redlines (Fernwood pilot)': Thanks for the update. I have this on my desk today and will come back with a clear answer.\n\nBest,\nNorthwind Cloud Advisors"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "kind": "inbox_message",
+      "title": "Webinar speaker invitation, RevOps Summit",
+      "priority": "medium",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "reason": "marketing message, at risk (69.0h of 72h window).",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "events@revops-summit.example",
+                "subject": "Re: Webinar speaker invitation, RevOps Summit",
+                "business": "saas",
+                "body": "Hi,\n\nRegarding 'Webinar speaker invitation, RevOps Summit': Thanks for thinking of us. I am reviewing the details and will reply shortly.\n\nBest,\nNorthwind Cloud Advisors"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0012",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0012",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "events@revops-summit.example",
+            "subject": "Re: Webinar speaker invitation, RevOps Summit",
+            "business": "saas",
+            "body": "Hi,\n\nRegarding 'Webinar speaker invitation, RevOps Summit': Thanks for thinking of us. I am reviewing the details and will reply shortly.\n\nBest,\nNorthwind Cloud Advisors"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "kind": "stalled_deal",
+      "title": "AI support-desk pilot, Fernwood Insurance",
+      "priority": "high",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 21 days (high severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "helen.park@fernwood-ins.example",
+                "subject": "Checking in on AI support-desk pilot, Fernwood Insurance",
+                "body": "Hi Helen,\n\nThank you for your note on 'Re: SOW redlines (Fernwood pilot)'. I have asked the team to reply in full today so AI support-desk pilot, Fernwood Insurance can keep moving.\n\nThanks,\nMarcus Lee",
+                "business": "saas"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0013",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0013",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "helen.park@fernwood-ins.example",
+            "subject": "Checking in on AI support-desk pilot, Fernwood Insurance",
+            "body": "Hi Helen,\n\nThank you for your note on 'Re: SOW redlines (Fernwood pilot)'. I have asked the team to reply in full today so AI support-desk pilot, Fernwood Insurance can keep moving.\n\nThanks,\nMarcus Lee",
+            "business": "saas"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: AI support-desk pilot, Fernwood Insurance",
+                "What_Id": "D-3002",
+                "Due_Date": "2026-12-16",
+                "Priority": "High",
+                "Owner": "Marcus Lee",
+                "Description": "Stale deal: 21 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0014",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0014",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: AI support-desk pilot, Fernwood Insurance",
+            "What_Id": "D-3002",
+            "Due_Date": "2026-12-16",
+            "Priority": "High",
+            "Owner": "Marcus Lee",
+            "Description": "Stale deal: 21 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "kind": "stalled_deal",
+      "title": "Rooftop unit replacement, Maple Street Office Park",
+      "priority": "high",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 17 days (high severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "gloria.reyes@maple-office.example",
+                "subject": "Checking in on Rooftop unit replacement, Maple Street Office Park",
+                "body": "Hi Gloria,\n\nFollowing up on Rooftop unit replacement, Maple Street Office Park. Next step on our side: Send revised financing options. Would a short call this week help move it forward?\n\nThanks,\nTom Becker",
+                "business": "hvac"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0015",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0015",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "gloria.reyes@maple-office.example",
+            "subject": "Checking in on Rooftop unit replacement, Maple Street Office Park",
+            "body": "Hi Gloria,\n\nFollowing up on Rooftop unit replacement, Maple Street Office Park. Next step on our side: Send revised financing options. Would a short call this week help move it forward?\n\nThanks,\nTom Becker",
+            "business": "hvac"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: Rooftop unit replacement, Maple Street Office Park",
+                "What_Id": "D-1001",
+                "Due_Date": "2026-12-16",
+                "Priority": "High",
+                "Owner": "Tom Becker",
+                "Description": "Stale deal: 17 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0016",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0016",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: Rooftop unit replacement, Maple Street Office Park",
+            "What_Id": "D-1001",
+            "Due_Date": "2026-12-16",
+            "Priority": "High",
+            "Owner": "Tom Becker",
+            "Description": "Stale deal: 17 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "kind": "stalled_deal",
+      "title": "Heat pump retrofit, Oak Grove School",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 13 days (medium severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "haynes@oakgrove-school.example",
+                "subject": "Checking in on Heat pump retrofit, Oak Grove School",
+                "body": "Hi Haynes,\n\nFollowing up on Heat pump retrofit, Oak Grove School. Next step on our side: Answer board questions on rebates. Would a short call this week help move it forward?\n\nThanks,\nJess Palmer",
+                "business": "hvac"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0017",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0017",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "haynes@oakgrove-school.example",
+            "subject": "Checking in on Heat pump retrofit, Oak Grove School",
+            "body": "Hi Haynes,\n\nFollowing up on Heat pump retrofit, Oak Grove School. Next step on our side: Answer board questions on rebates. Would a short call this week help move it forward?\n\nThanks,\nJess Palmer",
+            "business": "hvac"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: Heat pump retrofit, Oak Grove School",
+                "What_Id": "D-1004",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Jess Palmer",
+                "Description": "Stale deal: 13 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0018",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0018",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: Heat pump retrofit, Oak Grove School",
+            "What_Id": "D-1004",
+            "Due_Date": "2026-12-16",
+            "Priority": "Normal",
+            "Owner": "Jess Palmer",
+            "Description": "Stale deal: 13 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "kind": "stalled_deal",
+      "title": "Corporate dental plan, Harbor Logistics",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 13 days (medium severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "beth.calloway@harbor-log.example",
+                "subject": "Checking in on Corporate dental plan, Harbor Logistics",
+                "body": "Hi Beth,\n\nFollowing up on Corporate dental plan, Harbor Logistics. Next step on our side: Review plan tiers with HR. Would a short call this week help move it forward?\n\nThanks,\nAlicia Moreno",
+                "business": "dental"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0019",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0019",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "beth.calloway@harbor-log.example",
+            "subject": "Checking in on Corporate dental plan, Harbor Logistics",
+            "body": "Hi Beth,\n\nFollowing up on Corporate dental plan, Harbor Logistics. Next step on our side: Review plan tiers with HR. Would a short call this week help move it forward?\n\nThanks,\nAlicia Moreno",
+            "business": "dental"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: Corporate dental plan, Harbor Logistics",
+                "What_Id": "D-2001",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Alicia Moreno",
+                "Description": "Stale deal: 13 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0020",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0020",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: Corporate dental plan, Harbor Logistics",
+            "What_Id": "D-2001",
+            "Due_Date": "2026-12-16",
+            "Priority": "Normal",
+            "Owner": "Alicia Moreno",
+            "Description": "Stale deal: 13 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "kind": "stalled_deal",
+      "title": "Onboarding redesign, Tidewater Software",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 12 days (medium severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "greg.lund@tidewater-sw.example",
+                "subject": "Checking in on Onboarding redesign, Tidewater Software",
+                "body": "Hi Greg,\n\nFollowing up on Onboarding redesign, Tidewater Software. Next step on our side: Confirm kickoff date. Would a short call this week help move it forward?\n\nThanks,\nNadia Frost",
+                "business": "saas"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0021",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0021",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "greg.lund@tidewater-sw.example",
+            "subject": "Checking in on Onboarding redesign, Tidewater Software",
+            "body": "Hi Greg,\n\nFollowing up on Onboarding redesign, Tidewater Software. Next step on our side: Confirm kickoff date. Would a short call this week help move it forward?\n\nThanks,\nNadia Frost",
+            "business": "saas"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: Onboarding redesign, Tidewater Software",
+                "What_Id": "D-3004",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Nadia Frost",
+                "Description": "Stale deal: 12 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0022",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0022",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: Onboarding redesign, Tidewater Software",
+            "What_Id": "D-3004",
+            "Due_Date": "2026-12-16",
+            "Priority": "Normal",
+            "Owner": "Nadia Frost",
+            "Description": "Stale deal: 12 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "kind": "stalled_deal",
+      "title": "Implant case, Chen",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "reason": "Deal idle for 11 days (medium severity): follow up and log a task.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_followup",
+        "planned_tool_calls": 2
+      },
+      "steps": [
+        {
+          "tool": "gmail.create_draft",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "to": "wei.chen@mail.example",
+                "subject": "Checking in on Implant case, Chen",
+                "body": "Hi Wei,\n\nThank you for your note on 'Insurance pre-auth needed for implant (Chen)'. I have asked the team to reply in full today so Implant case, Chen can keep moving.\n\nThanks,\nDr. Priya Nair",
+                "business": "dental"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "draft_0023",
+                "status": "draft_created",
+                "sent": false
+              }
+            }
+          ],
+          "result": {
+            "id": "draft_0023",
+            "status": "draft_created",
+            "sent": false
+          },
+          "final_args": {
+            "to": "wei.chen@mail.example",
+            "subject": "Checking in on Implant case, Chen",
+            "body": "Hi Wei,\n\nThank you for your note on 'Insurance pre-auth needed for implant (Chen)'. I have asked the team to reply in full today so Implant case, Chen can keep moving.\n\nThanks,\nDr. Priya Nair",
+            "business": "dental"
+          }
+        },
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Follow up: Implant case, Chen",
+                "What_Id": "D-2003",
+                "Due_Date": "2026-12-16",
+                "Priority": "Normal",
+                "Owner": "Dr. Priya Nair",
+                "Description": "Stale deal: 11 days without activity"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0024",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0024",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Follow up: Implant case, Chen",
+            "What_Id": "D-2003",
+            "Due_Date": "2026-12-16",
+            "Priority": "Normal",
+            "Owner": "Dr. Priya Nair",
+            "Description": "Stale deal: 11 days without activity"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "kind": "deal_data_gap",
+      "title": "Referral partner intro, Bluepeak Analytics",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "reason": "Open deal is missing required data: ask the owner to fix it.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Fix deal data: Referral partner intro, Bluepeak Analytics",
+                "What_Id": "D-3005",
+                "Due_Date": "2026-12-19",
+                "Priority": "Normal",
+                "Owner": "Nadia Frost",
+                "Description": "Amount is zero or empty"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0025",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0025",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Fix deal data: Referral partner intro, Bluepeak Analytics",
+            "What_Id": "D-3005",
+            "Due_Date": "2026-12-19",
+            "Priority": "Normal",
+            "Owner": "Nadia Frost",
+            "Description": "Amount is zero or empty"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "kind": "deal_data_gap",
+      "title": "Seasonal tune-up bundle, Cedar Court",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "reason": "Open deal is missing required data: ask the owner to fix it.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Fix deal data: Seasonal tune-up bundle, Cedar Court",
+                "What_Id": "D-1006",
+                "Due_Date": "2026-12-19",
+                "Priority": "Normal",
+                "Owner": "Jess Palmer",
+                "Description": "No next step recorded"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0026",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0026",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Fix deal data: Seasonal tune-up bundle, Cedar Court",
+            "What_Id": "D-1006",
+            "Due_Date": "2026-12-19",
+            "Priority": "Normal",
+            "Owner": "Jess Palmer",
+            "Description": "No next step recorded"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "kind": "deal_data_gap",
+      "title": "Whitening promo, Reyes family",
+      "priority": "medium",
+      "decision": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "reason": "Open deal is missing required data: ask the owner to fix it.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Fix deal data: Whitening promo, Reyes family",
+                "What_Id": "D-2005",
+                "Due_Date": "2026-12-19",
+                "Priority": "Normal",
+                "Owner": "Alicia Moreno",
+                "Description": "No next step recorded"
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0027",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0027",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Fix deal data: Whitening promo, Reyes family",
+            "What_Id": "D-2005",
+            "Due_Date": "2026-12-19",
+            "Priority": "Normal",
+            "Owner": "Alicia Moreno",
+            "Description": "No next step recorded"
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "kind": "kpi_anomaly",
+      "title": "Cost per lead +49.3%",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "reason": "Cost per lead moved +49.3% against baseline: open an ops review for the owner.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Ops review: Cost per lead +49.3%",
+                "Due_Date": "2026-12-17",
+                "Priority": "High",
+                "Owner": "Dana Whitfield",
+                "Description": "Latest 74.14 against 3-week baseline 49.65. Find the root cause and report back."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0028",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0028",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Ops review: Cost per lead +49.3%",
+            "Due_Date": "2026-12-17",
+            "Priority": "High",
+            "Owner": "Dana Whitfield",
+            "Description": "Latest 74.14 against 3-week baseline 49.65. Find the root cause and report back."
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "kind": "kpi_anomaly",
+      "title": "Leads -32.0%",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "reason": "Leads moved -32.0% against baseline: open an ops review for the owner.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Ops review: Leads -32.0%",
+                "Due_Date": "2026-12-17",
+                "Priority": "High",
+                "Owner": "Dana Whitfield",
+                "Description": "Latest 29.0 against 3-week baseline 42.67. Find the root cause and report back."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0029",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0029",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Ops review: Leads -32.0%",
+            "Due_Date": "2026-12-17",
+            "Priority": "High",
+            "Owner": "Dana Whitfield",
+            "Description": "Latest 29.0 against 3-week baseline 42.67. Find the root cause and report back."
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "kind": "kpi_anomaly",
+      "title": "First response time (hours) +154.8%",
+      "priority": "high",
+      "decision": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "reason": "First response time (hours) moved +154.8% against baseline: open an ops review for the owner.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "ops_triage",
+        "workflow": "kpi_ops_review",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "zoho.create_task",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "Subject": "Ops review: First response time (hours) +154.8%",
+                "Due_Date": "2026-12-17",
+                "Priority": "High",
+                "Owner": "Dr. Priya Nair",
+                "Description": "Latest 7.9 against 3-week baseline 3.1. Find the root cause and report back."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "task_0030",
+                "status": "created"
+              }
+            }
+          ],
+          "result": {
+            "id": "task_0030",
+            "status": "created"
+          },
+          "final_args": {
+            "Subject": "Ops review: First response time (hours) +154.8%",
+            "Due_Date": "2026-12-17",
+            "Priority": "High",
+            "Owner": "Dr. Priya Nair",
+            "Description": "Latest 7.9 against 3-week baseline 3.1. Find the root cause and report back."
+          }
+        }
+      ],
+      "status": "succeeded"
+    },
+    {
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "kind": "schedule_tick",
+      "title": "Weekly ops digest schedule tick",
+      "priority": "medium",
+      "decision": {
+        "skill": "weekly_ops_reporting",
+        "workflow": "weekly_digest",
+        "reason": "Weekly schedule tick: build the executive brief and append it to the shared doc.",
+        "router": "rules",
+        "confidence": 1.0
+      },
+      "skill_call": {
+        "skill": "weekly_ops_reporting",
+        "workflow": "weekly_digest",
+        "planned_tool_calls": 1
+      },
+      "steps": [
+        {
+          "tool": "docs.append",
+          "status": "succeeded",
+          "attempts": [
+            {
+              "n": 1,
+              "args": {
+                "doc_id": "SAMPLE_DOC_ID",
+                "text": "Weekly ops brief for 2026-12-14T09:00\n\n3 businesses, $326,600 open pipeline, of which 6 deals ($178,800) are stalled. 4 messages breached SLA and 3 are at risk. 6 KPI flags need attention and 21 actions await human approval.\n\nPriorities:\n- Clear the safety-related and breached customer messages first.\n- Re-engage Maple Street Office Park (Rooftop unit replacement, Maple Street Office Park, $48,500, idle 17 days).\n- Re-engage Fernwood Insurance (AI support-desk pilot, Fernwood Insurance, $40,000, idle 21 days).\n\nCorrelated insights:\n- [high] Slow service signals (First response time (hours) +154.8%, Review/CSAT score -9.8%) line up with 2 messages near or past their window and 2 stalled deals ($31,800). Response time is the likely common cause.\n- [high] The unanswered thread 'Insurance pre-auth needed for implant (Chen)' (72.0h vs 48h window) is likely why the $9,800 deal has been idle for 11 days.\n- [high] Top of funnel is soft (Cost per lead +49.3%, Leads -32.0%, Booked jobs/appointments/calls -22.6%) while 2 deals ($79,500) sit idle. Both ends of the pipeline need attention.\n- [high] Cobalt Freight reports a problem ('Production outage question from Cobalt', 2.8h old) while a $85,000 deal is open in Negotiation.\n- [high] The unanswered thread 'Re: SOW redlines (Fernwood pilot)' (92.0h vs 24h window) is likely why the $40,000 deal has been idle for 21 days.\n- [medium] Thread 'Invoice 8841 question' is close to its reply window and belongs to open deal D-1002 ($12,000).\n- [medium] Demand is up (Booked jobs/appointments/calls +50.0%, Leads +46.2%, Cost per lead -24.4%) but 2 deals ($67,500) are stalled. Capacity to convert, not demand, is the constraint.\n- [low] Fresh inbound from Okafor Family on open deal D-2002 ($5,400).\n\n21 actions are waiting for human approval."
+              },
+              "outcome": "ok",
+              "result": {
+                "id": "docappend_0031",
+                "status": "appended"
+              }
+            }
+          ],
+          "result": {
+            "id": "docappend_0031",
+            "status": "appended"
+          },
+          "final_args": {
+            "doc_id": "SAMPLE_DOC_ID",
+            "text": "Weekly ops brief for 2026-12-14T09:00\n\n3 businesses, $326,600 open pipeline, of which 6 deals ($178,800) are stalled. 4 messages breached SLA and 3 are at risk. 6 KPI flags need attention and 21 actions await human approval.\n\nPriorities:\n- Clear the safety-related and breached customer messages first.\n- Re-engage Maple Street Office Park (Rooftop unit replacement, Maple Street Office Park, $48,500, idle 17 days).\n- Re-engage Fernwood Insurance (AI support-desk pilot, Fernwood Insurance, $40,000, idle 21 days).\n\nCorrelated insights:\n- [high] Slow service signals (First response time (hours) +154.8%, Review/CSAT score -9.8%) line up with 2 messages near or past their window and 2 stalled deals ($31,800). Response time is the likely common cause.\n- [high] The unanswered thread 'Insurance pre-auth needed for implant (Chen)' (72.0h vs 48h window) is likely why the $9,800 deal has been idle for 11 days.\n- [high] Top of funnel is soft (Cost per lead +49.3%, Leads -32.0%, Booked jobs/appointments/calls -22.6%) while 2 deals ($79,500) sit idle. Both ends of the pipeline need attention.\n- [high] Cobalt Freight reports a problem ('Production outage question from Cobalt', 2.8h old) while a $85,000 deal is open in Negotiation.\n- [high] The unanswered thread 'Re: SOW redlines (Fernwood pilot)' (92.0h vs 24h window) is likely why the $40,000 deal has been idle for 21 days.\n- [medium] Thread 'Invoice 8841 question' is close to its reply window and belongs to open deal D-1002 ($12,000).\n- [medium] Demand is up (Booked jobs/appointments/calls +50.0%, Leads +46.2%, Cost per lead -24.4%) but 2 deals ($67,500) are stalled. Capacity to convert, not demand, is the constraint.\n- [low] Fresh inbound from Okafor Family on open deal D-2002 ($5,400).\n\n21 actions are waiting for human approval."
+          }
+        }
+      ],
+      "status": "succeeded"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-14T09:00:00.250",
+      "type": "signal_received",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "kind": "incoming_request",
+      "title": "web_form: We manage a small plaza and need quotes to replace three rooftop units before sp",
+      "priority": "medium"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-14T09:00:00.500",
+      "type": "triage_decision",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "lead_intake",
+      "reason": "New inquiry: create a CRM deal when a budget is given, and draft a reply.",
+      "router": "rules"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-14T09:00:00.750",
+      "type": "skill_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-14T09:00:01.000",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 1,
+      "outcome": "error"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-14T09:00:01.250",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 1,
+      "code": "INVALID_DATA",
+      "message": "invalid data: Stage must be picklist",
+      "status": 400
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-14T09:00:01.500",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 1,
+      "class": "validation",
+      "strategy": "repair_payload",
+      "reason": "Field Stage was rejected (expected picklist, got 'Qualified')."
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-14T09:00:01.750",
+      "type": "repair",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 1,
+      "by": "rules",
+      "changes": [
+        {
+          "field": "Stage",
+          "from": "Qualified",
+          "to": "Qualification",
+          "rule": "picklist_alias"
+        }
+      ]
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-14T09:00:02.000",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 2
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-14T09:00:02.250",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 2,
+      "outcome": "error"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-14T09:00:02.500",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 2,
+      "code": "INVALID_DATA",
+      "message": "invalid data: Amount must be double",
+      "status": 400
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-14T09:00:02.750",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 2,
+      "class": "validation",
+      "strategy": "repair_payload",
+      "reason": "Field Amount was rejected (expected double, got '$18,000')."
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-14T09:00:03.000",
+      "type": "repair",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 2,
+      "by": "rules",
+      "changes": [
+        {
+          "field": "Amount",
+          "from": "$18,000",
+          "to": 18000,
+          "rule": "strip_currency_to_number"
+        }
+      ]
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-14T09:00:03.250",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 3
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-14T09:00:03.500",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 3,
+      "outcome": "error"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-14T09:00:03.750",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 3,
+      "code": "INVALID_DATA",
+      "message": "invalid data: Closing_Date must be date",
+      "status": 400
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-14T09:00:04.000",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 3,
+      "class": "validation",
+      "strategy": "repair_payload",
+      "reason": "Field Closing_Date was rejected (expected date, got 'before spring')."
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-14T09:00:04.250",
+      "type": "repair",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 3,
+      "by": "rules",
+      "changes": [
+        {
+          "field": "Closing_Date",
+          "from": "before spring",
+          "to": "2027-03-20",
+          "rule": "season_spring_start"
+        }
+      ]
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-14T09:00:04.500",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 4
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-14T09:00:04.750",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "attempt": 4,
+      "outcome": "ok"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-14T09:00:05.000",
+      "type": "step_result",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "zoho.create_deal",
+      "status": "self_corrected",
+      "attempts": 4
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-14T09:00:05.250",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-14T09:00:05.500",
+      "type": "step_result",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-14T09:00:05.750",
+      "type": "run_result",
+      "signal_id": "SIG-REQ-R-901",
+      "business": "hvac",
+      "status": "self_corrected"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-14T09:00:06.000",
+      "type": "signal_received",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "kind": "incoming_request",
+      "title": "web_form: Can we book the aligner consult for my daughter on Tuesday afternoon? Interested",
+      "priority": "medium"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-14T09:00:06.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "skill": "ops_triage",
+      "workflow": "lead_intake",
+      "reason": "New inquiry: create a CRM deal when a budget is given, and draft a reply.",
+      "router": "rules"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-14T09:00:06.500",
+      "type": "skill_call",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-14T09:00:06.750",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "error"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-14T09:00:07.000",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "code": "RATE_LIMIT_EXCEEDED",
+      "message": "Too many requests. Retry after 30 seconds.",
+      "status": 429
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-14T09:00:07.250",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "class": "rate_limited",
+      "strategy": "backoff_retry",
+      "reason": "HTTP 429: the server asked us to wait 30s."
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-14T09:00:37.500",
+      "type": "backoff",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "waited_s": 30
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-14T09:00:37.750",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 2
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-14T09:00:38.000",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 2,
+      "outcome": "ok"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-14T09:00:38.250",
+      "type": "step_result",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "status": "recovered_after_retry",
+      "attempts": 2
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-14T09:00:38.500",
+      "type": "run_result",
+      "signal_id": "SIG-REQ-R-902",
+      "business": "dental",
+      "status": "self_corrected"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-14T09:00:38.750",
+      "type": "signal_received",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "kind": "incoming_request",
+      "title": "manager_message: Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has ha",
+      "priority": "medium"
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-14T09:00:39.000",
+      "type": "triage_decision",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "workflow": "deal_cleanup_request",
+      "reason": "Request asks for a CRM cleanup of a named deal.",
+      "router": "rules"
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-14T09:00:39.250",
+      "type": "skill_call",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-14T09:00:39.500",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "error"
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-14T09:00:39.750",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Zoho CRM is temporarily unavailable.",
+      "status": 503
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-14T09:00:40.000",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "class": "transient",
+      "strategy": "retry",
+      "reason": "HTTP 503 is transient: retry with exponential backoff."
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-14T09:00:42.250",
+      "type": "backoff",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "waited_s": 2
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-14T09:00:42.500",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 2
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-14T09:00:42.750",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 2,
+      "outcome": "error"
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-14T09:00:43.000",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 2,
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Zoho CRM is temporarily unavailable.",
+      "status": 503
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-14T09:00:43.250",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 2,
+      "class": "transient",
+      "strategy": "retry",
+      "reason": "HTTP 503 is transient: retry with exponential backoff."
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-14T09:00:47.500",
+      "type": "backoff",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 2,
+      "waited_s": 4
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-14T09:00:47.750",
+      "type": "retry",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 3
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-14T09:00:48.000",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 3,
+      "outcome": "error"
+    },
+    {
+      "seq": 49,
+      "at": "2026-12-14T09:00:48.250",
+      "type": "tool_error",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 3,
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Zoho CRM is temporarily unavailable.",
+      "status": 503
+    },
+    {
+      "seq": 50,
+      "at": "2026-12-14T09:00:48.500",
+      "type": "diagnosis",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 3,
+      "class": "transient",
+      "strategy": "fallback",
+      "reason": "3 transient failures in a row: stop retrying and defer the action."
+    },
+    {
+      "seq": 51,
+      "at": "2026-12-14T09:00:48.750",
+      "type": "fallback",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "deferred_id": "deferred_0004"
+    },
+    {
+      "seq": 52,
+      "at": "2026-12-14T09:00:49.000",
+      "type": "step_result",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "status": "fallback_applied",
+      "attempts": 3
+    },
+    {
+      "seq": 53,
+      "at": "2026-12-14T09:00:49.250",
+      "type": "run_result",
+      "signal_id": "SIG-REQ-R-903",
+      "business": "saas",
+      "status": "completed_with_fallback"
+    },
+    {
+      "seq": 54,
+      "at": "2026-12-14T09:00:49.500",
+      "type": "signal_received",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "kind": "incoming_request",
+      "title": "phone_transcript: Urgent, the heat is out at our house and my child is sick. Please send someone A",
+      "priority": "high"
+    },
+    {
+      "seq": 55,
+      "at": "2026-12-14T09:00:49.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "urgent_escalation",
+      "reason": "Urgent language and a possible safety issue: create a call task, not an email.",
+      "router": "rules"
+    },
+    {
+      "seq": 56,
+      "at": "2026-12-14T09:00:50.000",
+      "type": "skill_call",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 57,
+      "at": "2026-12-14T09:00:50.250",
+      "type": "tool_call",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "tool": "ops.call_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 58,
+      "at": "2026-12-14T09:00:50.500",
+      "type": "step_result",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "tool": "ops.call_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 59,
+      "at": "2026-12-14T09:00:50.750",
+      "type": "run_result",
+      "signal_id": "SIG-REQ-R-904",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 60,
+      "at": "2026-12-14T09:00:51.000",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "No heat since last night!!",
+      "priority": "high"
+    },
+    {
+      "seq": 61,
+      "at": "2026-12-14T09:00:51.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "urgent_escalation",
+      "reason": "urgent message, breach (11.3h of 4h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 62,
+      "at": "2026-12-14T09:00:51.500",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 63,
+      "at": "2026-12-14T09:00:51.750",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "tool": "ops.call_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 64,
+      "at": "2026-12-14T09:00:52.000",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "tool": "ops.call_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 65,
+      "at": "2026-12-14T09:00:52.250",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-101",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 66,
+      "at": "2026-12-14T09:00:52.500",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "Quote request: 3 rooftop units",
+      "priority": "medium"
+    },
+    {
+      "seq": 67,
+      "at": "2026-12-14T09:00:52.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "lead message, at risk (18.5h of 24h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 68,
+      "at": "2026-12-14T09:00:53.000",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 69,
+      "at": "2026-12-14T09:00:53.250",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 70,
+      "at": "2026-12-14T09:00:53.500",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 71,
+      "at": "2026-12-14T09:00:53.750",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-102",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 72,
+      "at": "2026-12-14T09:00:54.000",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "kind": "inbox_message",
+      "title": "Invoice 8841 question",
+      "priority": "medium"
+    },
+    {
+      "seq": 73,
+      "at": "2026-12-14T09:00:54.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "billing message, at risk (47.0h of 48h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 74,
+      "at": "2026-12-14T09:00:54.500",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 75,
+      "at": "2026-12-14T09:00:54.750",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 76,
+      "at": "2026-12-14T09:00:55.000",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 77,
+      "at": "2026-12-14T09:00:55.250",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-103",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 78,
+      "at": "2026-12-14T09:00:55.500",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "kind": "inbox_message",
+      "title": "Terrible wait time and a billing error",
+      "priority": "high"
+    },
+    {
+      "seq": 79,
+      "at": "2026-12-14T09:00:55.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "complaint message, breach (40.9h of 24h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 80,
+      "at": "2026-12-14T09:00:56.000",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 81,
+      "at": "2026-12-14T09:00:56.250",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 82,
+      "at": "2026-12-14T09:00:56.500",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 83,
+      "at": "2026-12-14T09:00:56.750",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-201",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 84,
+      "at": "2026-12-14T09:00:57.000",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "kind": "inbox_message",
+      "title": "Insurance pre-auth needed for implant (Chen)",
+      "priority": "high"
+    },
+    {
+      "seq": 85,
+      "at": "2026-12-14T09:00:57.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "billing message, breach (72.0h of 48h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 86,
+      "at": "2026-12-14T09:00:57.500",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 87,
+      "at": "2026-12-14T09:00:57.750",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 88,
+      "at": "2026-12-14T09:00:58.000",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 89,
+      "at": "2026-12-14T09:00:58.250",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-203",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 90,
+      "at": "2026-12-14T09:00:58.500",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "kind": "inbox_message",
+      "title": "Re: SOW redlines (Fernwood pilot)",
+      "priority": "high"
+    },
+    {
+      "seq": 91,
+      "at": "2026-12-14T09:00:58.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "client message, breach (92.0h of 24h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 92,
+      "at": "2026-12-14T09:00:59.000",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 93,
+      "at": "2026-12-14T09:00:59.250",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 94,
+      "at": "2026-12-14T09:00:59.500",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 95,
+      "at": "2026-12-14T09:00:59.750",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-301",
+      "business": "saas",
+      "status": "succeeded"
+    },
+    {
+      "seq": 96,
+      "at": "2026-12-14T09:01:00.000",
+      "type": "signal_received",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "kind": "inbox_message",
+      "title": "Webinar speaker invitation, RevOps Summit",
+      "priority": "medium"
+    },
+    {
+      "seq": 97,
+      "at": "2026-12-14T09:01:00.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "skill": "ops_triage",
+      "workflow": "reply_draft",
+      "reason": "marketing message, at risk (69.0h of 72h window).",
+      "router": "rules"
+    },
+    {
+      "seq": 98,
+      "at": "2026-12-14T09:01:00.500",
+      "type": "skill_call",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 99,
+      "at": "2026-12-14T09:01:00.750",
+      "type": "tool_call",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 100,
+      "at": "2026-12-14T09:01:01.000",
+      "type": "step_result",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 101,
+      "at": "2026-12-14T09:01:01.250",
+      "type": "run_result",
+      "signal_id": "SIG-MSG-M-302",
+      "business": "saas",
+      "status": "succeeded"
+    },
+    {
+      "seq": 102,
+      "at": "2026-12-14T09:01:01.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "kind": "stalled_deal",
+      "title": "AI support-desk pilot, Fernwood Insurance",
+      "priority": "high"
+    },
+    {
+      "seq": 103,
+      "at": "2026-12-14T09:01:01.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 21 days (high severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 104,
+      "at": "2026-12-14T09:01:02.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 105,
+      "at": "2026-12-14T09:01:02.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 106,
+      "at": "2026-12-14T09:01:02.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 107,
+      "at": "2026-12-14T09:01:02.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 108,
+      "at": "2026-12-14T09:01:03.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 109,
+      "at": "2026-12-14T09:01:03.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-3002",
+      "business": "saas",
+      "status": "succeeded"
+    },
+    {
+      "seq": 110,
+      "at": "2026-12-14T09:01:03.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "kind": "stalled_deal",
+      "title": "Rooftop unit replacement, Maple Street Office Park",
+      "priority": "high"
+    },
+    {
+      "seq": 111,
+      "at": "2026-12-14T09:01:03.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 17 days (high severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 112,
+      "at": "2026-12-14T09:01:04.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 113,
+      "at": "2026-12-14T09:01:04.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 114,
+      "at": "2026-12-14T09:01:04.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 115,
+      "at": "2026-12-14T09:01:04.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 116,
+      "at": "2026-12-14T09:01:05.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 117,
+      "at": "2026-12-14T09:01:05.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-1001",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 118,
+      "at": "2026-12-14T09:01:05.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "kind": "stalled_deal",
+      "title": "Heat pump retrofit, Oak Grove School",
+      "priority": "medium"
+    },
+    {
+      "seq": 119,
+      "at": "2026-12-14T09:01:05.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 13 days (medium severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 120,
+      "at": "2026-12-14T09:01:06.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 121,
+      "at": "2026-12-14T09:01:06.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 122,
+      "at": "2026-12-14T09:01:06.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 123,
+      "at": "2026-12-14T09:01:06.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 124,
+      "at": "2026-12-14T09:01:07.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 125,
+      "at": "2026-12-14T09:01:07.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-1004",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 126,
+      "at": "2026-12-14T09:01:07.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "kind": "stalled_deal",
+      "title": "Corporate dental plan, Harbor Logistics",
+      "priority": "medium"
+    },
+    {
+      "seq": 127,
+      "at": "2026-12-14T09:01:07.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 13 days (medium severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 128,
+      "at": "2026-12-14T09:01:08.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 129,
+      "at": "2026-12-14T09:01:08.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 130,
+      "at": "2026-12-14T09:01:08.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 131,
+      "at": "2026-12-14T09:01:08.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 132,
+      "at": "2026-12-14T09:01:09.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 133,
+      "at": "2026-12-14T09:01:09.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-2001",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 134,
+      "at": "2026-12-14T09:01:09.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "kind": "stalled_deal",
+      "title": "Onboarding redesign, Tidewater Software",
+      "priority": "medium"
+    },
+    {
+      "seq": 135,
+      "at": "2026-12-14T09:01:09.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 12 days (medium severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 136,
+      "at": "2026-12-14T09:01:10.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 137,
+      "at": "2026-12-14T09:01:10.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 138,
+      "at": "2026-12-14T09:01:10.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 139,
+      "at": "2026-12-14T09:01:10.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 140,
+      "at": "2026-12-14T09:01:11.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 141,
+      "at": "2026-12-14T09:01:11.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-3004",
+      "business": "saas",
+      "status": "succeeded"
+    },
+    {
+      "seq": 142,
+      "at": "2026-12-14T09:01:11.500",
+      "type": "signal_received",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "kind": "stalled_deal",
+      "title": "Implant case, Chen",
+      "priority": "medium"
+    },
+    {
+      "seq": 143,
+      "at": "2026-12-14T09:01:11.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "workflow": "deal_followup",
+      "reason": "Deal idle for 11 days (medium severity): follow up and log a task.",
+      "router": "rules"
+    },
+    {
+      "seq": 144,
+      "at": "2026-12-14T09:01:12.000",
+      "type": "skill_call",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 2
+    },
+    {
+      "seq": 145,
+      "at": "2026-12-14T09:01:12.250",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 146,
+      "at": "2026-12-14T09:01:12.500",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "tool": "gmail.create_draft",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 147,
+      "at": "2026-12-14T09:01:12.750",
+      "type": "tool_call",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 148,
+      "at": "2026-12-14T09:01:13.000",
+      "type": "step_result",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 149,
+      "at": "2026-12-14T09:01:13.250",
+      "type": "run_result",
+      "signal_id": "SIG-DEAL-D-2003",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 150,
+      "at": "2026-12-14T09:01:13.500",
+      "type": "signal_received",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "kind": "deal_data_gap",
+      "title": "Referral partner intro, Bluepeak Analytics",
+      "priority": "medium"
+    },
+    {
+      "seq": 151,
+      "at": "2026-12-14T09:01:13.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "workflow": "deal_data_fix",
+      "reason": "Open deal is missing required data: ask the owner to fix it.",
+      "router": "rules"
+    },
+    {
+      "seq": 152,
+      "at": "2026-12-14T09:01:14.000",
+      "type": "skill_call",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 153,
+      "at": "2026-12-14T09:01:14.250",
+      "type": "tool_call",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 154,
+      "at": "2026-12-14T09:01:14.500",
+      "type": "step_result",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 155,
+      "at": "2026-12-14T09:01:14.750",
+      "type": "run_result",
+      "signal_id": "SIG-GAP-D-3005",
+      "business": "saas",
+      "status": "succeeded"
+    },
+    {
+      "seq": 156,
+      "at": "2026-12-14T09:01:15.000",
+      "type": "signal_received",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "kind": "deal_data_gap",
+      "title": "Seasonal tune-up bundle, Cedar Court",
+      "priority": "medium"
+    },
+    {
+      "seq": 157,
+      "at": "2026-12-14T09:01:15.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "workflow": "deal_data_fix",
+      "reason": "Open deal is missing required data: ask the owner to fix it.",
+      "router": "rules"
+    },
+    {
+      "seq": 158,
+      "at": "2026-12-14T09:01:15.500",
+      "type": "skill_call",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 159,
+      "at": "2026-12-14T09:01:15.750",
+      "type": "tool_call",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 160,
+      "at": "2026-12-14T09:01:16.000",
+      "type": "step_result",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 161,
+      "at": "2026-12-14T09:01:16.250",
+      "type": "run_result",
+      "signal_id": "SIG-GAP-D-1006",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 162,
+      "at": "2026-12-14T09:01:16.500",
+      "type": "signal_received",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "kind": "deal_data_gap",
+      "title": "Whitening promo, Reyes family",
+      "priority": "medium"
+    },
+    {
+      "seq": 163,
+      "at": "2026-12-14T09:01:16.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "workflow": "deal_data_fix",
+      "reason": "Open deal is missing required data: ask the owner to fix it.",
+      "router": "rules"
+    },
+    {
+      "seq": 164,
+      "at": "2026-12-14T09:01:17.000",
+      "type": "skill_call",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "skill": "crm_hygiene",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 165,
+      "at": "2026-12-14T09:01:17.250",
+      "type": "tool_call",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 166,
+      "at": "2026-12-14T09:01:17.500",
+      "type": "step_result",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 167,
+      "at": "2026-12-14T09:01:17.750",
+      "type": "run_result",
+      "signal_id": "SIG-GAP-D-2005",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 168,
+      "at": "2026-12-14T09:01:18.000",
+      "type": "signal_received",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "kind": "kpi_anomaly",
+      "title": "Cost per lead +49.3%",
+      "priority": "high"
+    },
+    {
+      "seq": 169,
+      "at": "2026-12-14T09:01:18.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "kpi_ops_review",
+      "reason": "Cost per lead moved +49.3% against baseline: open an ops review for the owner.",
+      "router": "rules"
+    },
+    {
+      "seq": 170,
+      "at": "2026-12-14T09:01:18.500",
+      "type": "skill_call",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 171,
+      "at": "2026-12-14T09:01:18.750",
+      "type": "tool_call",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 172,
+      "at": "2026-12-14T09:01:19.000",
+      "type": "step_result",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 173,
+      "at": "2026-12-14T09:01:19.250",
+      "type": "run_result",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 174,
+      "at": "2026-12-14T09:01:19.500",
+      "type": "signal_received",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "kind": "kpi_anomaly",
+      "title": "Leads -32.0%",
+      "priority": "high"
+    },
+    {
+      "seq": 175,
+      "at": "2026-12-14T09:01:19.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "workflow": "kpi_ops_review",
+      "reason": "Leads moved -32.0% against baseline: open an ops review for the owner.",
+      "router": "rules"
+    },
+    {
+      "seq": 176,
+      "at": "2026-12-14T09:01:20.000",
+      "type": "skill_call",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 177,
+      "at": "2026-12-14T09:01:20.250",
+      "type": "tool_call",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 178,
+      "at": "2026-12-14T09:01:20.500",
+      "type": "step_result",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 179,
+      "at": "2026-12-14T09:01:20.750",
+      "type": "run_result",
+      "signal_id": "SIG-KPI-hvac-leads",
+      "business": "hvac",
+      "status": "succeeded"
+    },
+    {
+      "seq": 180,
+      "at": "2026-12-14T09:01:21.000",
+      "type": "signal_received",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "kind": "kpi_anomaly",
+      "title": "First response time (hours) +154.8%",
+      "priority": "high"
+    },
+    {
+      "seq": 181,
+      "at": "2026-12-14T09:01:21.250",
+      "type": "triage_decision",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "skill": "ops_triage",
+      "workflow": "kpi_ops_review",
+      "reason": "First response time (hours) moved +154.8% against baseline: open an ops review for the owner.",
+      "router": "rules"
+    },
+    {
+      "seq": 182,
+      "at": "2026-12-14T09:01:21.500",
+      "type": "skill_call",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "skill": "ops_triage",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 183,
+      "at": "2026-12-14T09:01:21.750",
+      "type": "tool_call",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 184,
+      "at": "2026-12-14T09:01:22.000",
+      "type": "step_result",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "tool": "zoho.create_task",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 185,
+      "at": "2026-12-14T09:01:22.250",
+      "type": "run_result",
+      "signal_id": "SIG-KPI-dental-first_response_hours",
+      "business": "dental",
+      "status": "succeeded"
+    },
+    {
+      "seq": 186,
+      "at": "2026-12-14T09:01:22.500",
+      "type": "signal_received",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "kind": "schedule_tick",
+      "title": "Weekly ops digest schedule tick",
+      "priority": "medium"
+    },
+    {
+      "seq": 187,
+      "at": "2026-12-14T09:01:22.750",
+      "type": "triage_decision",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "skill": "weekly_ops_reporting",
+      "workflow": "weekly_digest",
+      "reason": "Weekly schedule tick: build the executive brief and append it to the shared doc.",
+      "router": "rules"
+    },
+    {
+      "seq": 188,
+      "at": "2026-12-14T09:01:23.000",
+      "type": "skill_call",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "skill": "weekly_ops_reporting",
+      "planned_tool_calls": 1
+    },
+    {
+      "seq": 189,
+      "at": "2026-12-14T09:01:23.250",
+      "type": "tool_call",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "tool": "docs.append",
+      "attempt": 1,
+      "outcome": "ok"
+    },
+    {
+      "seq": 190,
+      "at": "2026-12-14T09:01:23.500",
+      "type": "step_result",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "tool": "docs.append",
+      "status": "succeeded",
+      "attempts": 1
+    },
+    {
+      "seq": 191,
+      "at": "2026-12-14T09:01:23.750",
+      "type": "run_result",
+      "signal_id": "SIG-SCHEDULE-weekly",
+      "business": "hvac",
+      "status": "succeeded"
+    }
+  ]
+}

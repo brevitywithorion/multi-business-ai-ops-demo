@@ -1,0 +1,502 @@
+{
+  "name": "Multi-Business Ops Digest v2 (SYNTHETIC DEMO TEMPLATE)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Multi-business ops digest (v2)\nTemplate for this demo. Replace every REPLACE_ME credential id and the Sheet/Doc IDs before activating. The Dual-source join node matches Gmail threads and Sheets KPIs to Zoho deals per business unit, then Claude (with the ops-triage, crm-hygiene and weekly-ops-reporting skills) writes the brief. Key calls retry on failure (n8n retryOnFail). Everything outbound is a Gmail DRAFT: a person approves before anything is sent.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "n0",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "n1",
+      "name": "Monday 7am Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "deal",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 200,
+        "options": {}
+      },
+      "id": "n2",
+      "name": "Zoho CRM: deals",
+      "type": "n8n-nodes-base.zohoCrm",
+      "typeVersion": 1,
+      "position": [
+        240,
+        40
+      ],
+      "credentials": {
+        "zohoOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Zoho CRM account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_KPI_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "KPIs",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "n3",
+      "name": "Google Sheets: weekly KPIs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 50,
+        "filters": {
+          "q": "newer_than:7d in:inbox"
+        },
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Gmail: ops inbox",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        360
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "n5",
+      "name": "Merge sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine Zoho deals, Sheets KPI rows and Gmail messages into one Claude request.\nconst items = $input.all().map(i => i.json);\nconst deals = items.filter(j => j.Deal_Name || j.Stage);\nconst kpis = items.filter(j => j.leads !== undefined && j.week_start);\nconst mail = items.filter(j => j.snippet !== undefined);\nconst correlations = (items.find(j => Array.isArray(j.correlations)) || {}).correlations || [];\nconst now = new Date();\nconst stalled = deals.filter(d => {\n  const stage = String(d.Stage || '').toLowerCase();\n  if (stage.startsWith('closed')) return false;\n  const last = new Date(d.Last_Activity_Time || d.Modified_Time);\n  return (now - last) / 86400000 >= 10;\n});\nconst system = 'You are the ops analyst for a portfolio of small businesses. Follow the Claude Project instructions in claude-project/PROJECT_INSTRUCTIONS.md and use the ops-triage, crm-hygiene and weekly-ops-reporting skills. Use the correlated_insights input, which joins Zoho CRM and Google Workspace records per business unit. Never state that anything was sent: every outbound action is a draft pending human approval. Reply with JSON only using keys: summary, top_risks, priorities, business_digests, actions, requires_human_approval, brief_markdown.';\nconst user = JSON.stringify({ as_of: now.toISOString(), stalled_deals: stalled, weekly_kpis: kpis, inbox: mail, correlated_insights: correlations });\nreturn [{ json: { claude_request: { model: 'claude-sonnet-4-5', max_tokens: 4000, system, messages: [{ role: 'user', content: user }] } } }];"
+      },
+      "id": "n6",
+      "name": "Prepare Claude request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.claude_request) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "n7",
+      "name": "Claude Messages API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Anthropic API key (x-api-key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Claude's JSON reply. Fall back to a safe, approval-required stub if parsing fails.\nconst text = $json.content && $json.content[0] ? $json.content[0].text : '';\nlet out;\ntry { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); }\ncatch (e) { out = { summary: 'Claude reply could not be parsed. Review manually.', actions: [], brief_markdown: text }; }\nout.requires_human_approval = true; // guardrail: always true, drafts only\nout.actions = Array.isArray(out.actions) ? out.actions : [];\nout.report_text = '\\nWeekly ops brief, ' + new Date().toISOString().slice(0, 10) + '\\n\\n' + (out.brief_markdown || out.summary || '');\nout.draft_count = out.actions.filter(a => a.kind === 'gmail_draft').length;\nreturn [{ json: out }];"
+      },
+      "id": "n8",
+      "name": "Parse Claude JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "REPLACE_WITH_GOOGLE_DOC_ID_OR_URL",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.report_text }}"
+            }
+          ]
+        }
+      },
+      "id": "n9",
+      "name": "Google Docs: append report",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        80
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Google Docs account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "gate1",
+              "leftValue": "={{ $json.requires_human_approval }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "gate2",
+              "leftValue": "={{ $json.draft_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n10",
+      "name": "Approval gate: drafts needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per Gmail draft action. Drafts only, nothing is sent.\nconst actions = ($json.actions || []).filter(a => a.kind === 'gmail_draft' && a.to);\nreturn actions.map(a => ({ json: { to: a.to, subject: a.subject || a.title, body: (a.body || a.draft || '') + '\\n\\n[Draft created by ops digest, pending human approval]' } }));"
+      },
+      "id": "n11",
+      "name": "Split draft actions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "={{ $json.to }}"
+        }
+      },
+      "id": "n12",
+      "name": "Gmail: create draft (never send)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2080,
+        260
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "n13",
+      "name": "Nothing to approve",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dual-source join: Zoho CRM deals x Google Workspace (Gmail, Sheets). Joins on account name, sender, and business unit.\nconst items = $input.all().map(i => i.json);\nconst deals = items.filter(j => j.Deal_Name || j.Stage);\nconst kpis = items.filter(j => j.leads !== undefined && j.week_start);\nconst mail = items.filter(j => j.snippet !== undefined);\nconst now = new Date();\nconst generic = ['mail.example', 'gmail.com', 'outlook.com', 'yahoo.com'];\nconst stop = ['household', 'residence', 'family', 'group', 'office', 'park', 'apartments', 'school', 'court', 'plaza'];\nconst dom = e => (String(e || '').split('@')[1] || '').toLowerCase();\nconst tokens = a => (String(a || '').toLowerCase().match(/[a-z]+/g) || []).filter(t => t.length >= 4 && !stop.includes(t));\nconst acct = d => (d.Account_Name && d.Account_Name.name) || d.Account_Name || '';\nconst isStalled = d => !String(d.Stage || '').toLowerCase().startsWith('closed') && (now - new Date(d.Last_Activity_Time || d.Modified_Time)) / 86400000 >= 10;\nconst correlations = [];\nfor (const m of mail) {\n  const from = String(m.From || m.from || '').toLowerCase();\n  const text = (String(m.Subject || m.subject || '') + ' ' + (m.snippet || '')).toLowerCase();\n  const deal = deals.find(d => d.Contact_Email && String(d.Contact_Email).toLowerCase() === from)\n    || deals.find(d => d.Contact_Email && dom(d.Contact_Email) === dom(from) && !generic.includes(dom(from)))\n    || deals.find(d => tokens(acct(d)).some(t => new RegExp('\\\\b' + t + '\\\\b').test(text)));\n  if (!deal) continue;\n  correlations.push({ kind: 'thread_to_deal', business: deal.Business_Unit, gmail_id: m.id, deal_id: deal.id, deal_stalled: isStalled(deal), insight: 'Gmail thread matches deal ' + deal.Deal_Name });\n}\nconst byBiz = {};\nfor (const k of kpis) (byBiz[k.business] = byBiz[k.business] || []).push(k);\nfor (const [biz, rows] of Object.entries(byBiz)) {\n  rows.sort((a, b) => String(a.week_start).localeCompare(String(b.week_start)));\n  const latest = Number(rows[rows.length - 1].leads);\n  const prior = rows.slice(-4, -1).map(r => Number(r.leads));\n  const avg = prior.reduce((s, x) => s + x, 0) / (prior.length || 1);\n  const change = avg ? (latest - avg) / avg : 0;\n  const stalled = deals.filter(d => String(d.Business_Unit || '').toLowerCase() === biz && isStalled(d));\n  if (Math.abs(change) >= 0.15 && stalled.length) correlations.push({ kind: 'kpi_to_pipeline', business: biz, leads_change_pct: Math.round(change * 1000) / 10, stalled_deal_ids: stalled.map(d => d.id), insight: 'Leads moved ' + Math.round(change * 100) + '% while ' + stalled.length + ' deals are stalled' });\n}\nreturn [...items.map(json => ({ json })), { json: { correlations } }];"
+      },
+      "id": "n14",
+      "name": "Dual-source join: Zoho x Google",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Monday 7am Schedule": {
+      "main": [
+        [
+          {
+            "node": "Zoho CRM: deals",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets: weekly KPIs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail: ops inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zoho CRM: deals": {
+      "main": [
+        [
+          {
+            "node": "Merge sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: weekly KPIs": {
+      "main": [
+        [
+          {
+            "node": "Merge sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gmail: ops inbox": {
+      "main": [
+        [
+          {
+            "node": "Merge sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge sources": {
+      "main": [
+        [
+          {
+            "node": "Dual-source join: Zoho x Google",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Claude request": {
+      "main": [
+        [
+          {
+            "node": "Claude Messages API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Messages API": {
+      "main": [
+        [
+          {
+            "node": "Parse Claude JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Claude JSON": {
+      "main": [
+        [
+          {
+            "node": "Google Docs: append report",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Approval gate: drafts needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval gate: drafts needed?": {
+      "main": [
+        [
+          {
+            "node": "Split draft actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to approve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split draft actions": {
+      "main": [
+        [
+          {
+            "node": "Gmail: create draft (never send)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dual-source join: Zoho x Google": {
+      "main": [
+        [
+          {
+            "node": "Prepare Claude request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

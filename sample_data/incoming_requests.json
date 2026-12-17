@@ -1,0 +1,49 @@
+{
+  "_note": "SYNTHETIC EXAMPLE DATA. Incoming requests as they might arrive from web forms, a CRM webhook or a manager message. Not real people.",
+  "requests": [
+    {
+      "id": "R-901",
+      "business": "hvac",
+      "source": "web_form",
+      "from": "facilities@brookline-plaza.example",
+      "contact": "Priya Anand",
+      "company": "Brookline Plaza",
+      "text": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000.",
+      "budget": "$18,000",
+      "timeline_text": "before spring"
+    },
+    {
+      "id": "R-902",
+      "business": "dental",
+      "source": "web_form",
+      "from": "chidi.okafor@mail.example",
+      "contact": "Chidi Okafor",
+      "company": "",
+      "text": "Can we book the aligner consult for my daughter on Tuesday afternoon? Interested in pricing too.",
+      "budget": "",
+      "timeline_text": ""
+    },
+    {
+      "id": "R-903",
+      "business": "saas",
+      "source": "manager_message",
+      "from": "marcus.lee@northwind-advisors.example",
+      "contact": "Marcus Lee",
+      "company": "Lumen Health Tech",
+      "text": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+      "budget": "",
+      "timeline_text": ""
+    },
+    {
+      "id": "R-904",
+      "business": "hvac",
+      "source": "phone_transcript",
+      "from": "carlos.mendoza@mail.example",
+      "contact": "Carlos Mendoza",
+      "company": "",
+      "text": "Urgent, the heat is out at our house and my child is sick. Please send someone ASAP.",
+      "budget": "",
+      "timeline_text": ""
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "documentId": "SAMPLE_DOC_ID",
+  "requests": [
+    {
+      "insertText": {
+        "endOfSegmentLocation": {
+          "segmentId": ""
+        },
+        "text": "\nWeekly ops brief for 2026-12-14T09:00\n\n3 businesses, $326,600 open pipeline, of which 6 deals ($178,800) are stalled. 4 messages breached SLA and 3 are at risk. 6 KPI flags need attention and 21 actions await human approval.\n\nPriorities:\n- Clear the safety-related and breached customer messages first.\n- Re-engage Maple Street Office Park (Rooftop unit replacement, Maple Street Office Park, $48,500, idle 17 days).\n- Re-engage Fernwood Insurance (AI support-desk pilot, Fernwood Insurance, $40,000, idle 21 days).\n\nCorrelated insights:\n- [high] Slow service signals (First response time (hours) +154.8%, Review/CSAT score -9.8%) line up with 2 messages near or past their window and 2 stalled deals ($31,800). Response time is the likely common cause.\n- [high] The unanswered thread 'Insurance pre-auth needed for implant (Chen)' (72.0h vs 48h window) is likely why the $9,800 deal has been idle for 11 days.\n- [high] Top of funnel is soft (Cost per lead +49.3%, Leads -32.0%, Booked jobs/appointments/calls -22.6%) while 2 deals ($79,500) sit idle. Both ends of the pipeline need attention.\n- [high] Cobalt Freight reports a problem ('Production outage question from Cobalt', 2.8h old) while a $85,000 deal is open in Negotiation.\n- [high] The unanswered thread 'Re: SOW redlines (Fernwood pilot)' (92.0h vs 24h window) is likely why the $40,000 deal has been idle for 21 days.\n- [medium] Thread 'Invoice 8841 question' is close to its reply window and belongs to open deal D-1002 ($12,000).\n- [medium] Demand is up (Booked jobs/appointments/calls +50.0%, Leads +46.2%, Cost per lead -24.4%) but 2 deals ($67,500) are stalled. Capacity to convert, not demand, is the constraint.\n- [low] Fresh inbound from Okafor Family on open deal D-2002 ($5,400).\n\n21 actions are waiting for human approval.\n"
+      }
+    }
+  ]
+}

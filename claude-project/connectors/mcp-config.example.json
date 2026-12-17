@@ -1,0 +1,56 @@
+{
+  "_note": "EXAMPLE ONLY. Placeholders, no real secrets. Replace every value in angle brackets with your own, or use the connector directory inside Claude (Settings, Connectors) where available. Exact package names and URLs depend on the MCP servers you choose; verify them before use.",
+  "mcpServers": {
+    "google-workspace": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "<your-google-workspace-mcp-server-package>"
+      ],
+      "env": {
+        "GOOGLE_OAUTH_CLIENT_ID": "<your-google-oauth-client-id>",
+        "GOOGLE_OAUTH_CLIENT_SECRET": "<your-google-oauth-client-secret>",
+        "GOOGLE_OAUTH_SCOPES": "gmail.readonly gmail.compose spreadsheets.readonly documents",
+        "NOTE_SCOPES": "gmail.compose allows creating drafts. Do not grant gmail.send."
+      }
+    },
+    "zoho-crm": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "<your-zoho-crm-mcp-server-package>"
+      ],
+      "env": {
+        "ZOHO_CLIENT_ID": "<your-zoho-client-id>",
+        "ZOHO_CLIENT_SECRET": "<your-zoho-client-secret>",
+        "ZOHO_REFRESH_TOKEN": "<your-zoho-refresh-token>",
+        "ZOHO_ACCOUNTS_URL": "https://accounts.zoho.com",
+        "ZOHO_API_DOMAIN": "https://www.zohoapis.com",
+        "ZOHO_SCOPES": "ZohoCRM.modules.deals.READ ZohoCRM.modules.tasks.CREATE"
+      }
+    }
+  },
+  "_flows": {
+    "dual_source_weekly": {
+      "description": "One flow, two sources: join Google Workspace (Gmail threads, Sheets KPIs) with Zoho CRM deals per business unit, then run the ops-triage, crm-hygiene and weekly-ops-reporting skills.",
+      "sources": [
+        "google-workspace",
+        "zoho-crm"
+      ],
+      "join_keys": [
+        "business_unit",
+        "sender_email",
+        "sender_domain",
+        "account_name"
+      ],
+      "runnable_twin": "connectors/dual_source_flow.py",
+      "n8n_node": "Dual-source join: Zoho x Google",
+      "write_policy": "drafts and task proposals only, human approval required"
+    }
+  },
+  "_skills": [
+    "skills/ops-triage/SKILL.md",
+    "skills/crm-hygiene/SKILL.md",
+    "skills/weekly-ops-reporting/SKILL.md"
+  ]
+}

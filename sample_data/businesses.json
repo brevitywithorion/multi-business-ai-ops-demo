@@ -1,0 +1,8 @@
+{
+  "_note": "SYNTHETIC EXAMPLE DATA. All businesses, people, deals, emails and numbers are invented for this demo. Nothing here is real.",
+  "businesses": [
+    {"key": "hvac", "name": "Summit Comfort HVAC", "industry": "Residential and light-commercial HVAC service", "owner": "Dana Whitfield", "synthetic": true},
+    {"key": "dental", "name": "Brightside Family Dental", "industry": "Family dental clinic", "owner": "Dr. Priya Nair", "synthetic": true},
+    {"key": "saas", "name": "Northwind Cloud Advisors", "industry": "B2B SaaS consultancy", "owner": "Marcus Lee", "synthetic": true}
+  ]
+}

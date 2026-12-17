@@ -1,0 +1,970 @@
+{
+  "meta": {
+    "mode": "demo",
+    "as_of": "2026-12-14T09:00",
+    "stall_days": 10,
+    "synthetic_data": true,
+    "warnings": [],
+    "note": "Nothing is sent automatically. Every outbound action is pending human approval."
+  },
+  "totals": {
+    "businesses": 3,
+    "open_pipeline": 326600.0,
+    "stalled_deals": 6,
+    "stalled_value": 178800,
+    "sla_breaches": 4,
+    "sla_at_risk": 3,
+    "negative_kpi_flags": 6,
+    "positive_kpi_flags": 3,
+    "pending_approvals": 21
+  },
+  "businesses": {
+    "hvac": {
+      "name": "Summit Comfort HVAC",
+      "industry": "Residential and light-commercial HVAC service",
+      "owner": "Dana Whitfield",
+      "open_pipeline": 101500.0,
+      "latest_kpis": {
+        "week_start": "2026-12-07",
+        "leads": 29.0,
+        "booked": 24.0,
+        "revenue": 31000.0,
+        "first_response_hours": 2.3,
+        "review_score": 4.7,
+        "cost_per_lead": 74.14
+      },
+      "latest_week": "2026-12-07",
+      "kpi_findings": [
+        {
+          "metric": "cost_per_lead",
+          "label": "Cost per lead",
+          "latest": 74.14,
+          "baseline": 49.65,
+          "change_pct": 49.3,
+          "direction": "negative",
+          "severity": "high"
+        },
+        {
+          "metric": "leads",
+          "label": "Leads",
+          "latest": 29.0,
+          "baseline": 42.67,
+          "change_pct": -32.0,
+          "direction": "negative",
+          "severity": "high"
+        },
+        {
+          "metric": "booked",
+          "label": "Booked jobs/appointments/calls",
+          "latest": 24.0,
+          "baseline": 31.0,
+          "change_pct": -22.6,
+          "direction": "negative",
+          "severity": "medium"
+        },
+        {
+          "metric": "revenue",
+          "label": "Revenue",
+          "latest": 31000.0,
+          "baseline": 39500.0,
+          "change_pct": -21.5,
+          "direction": "negative",
+          "severity": "medium"
+        }
+      ],
+      "stalled_deals": [
+        {
+          "id": "D-1001",
+          "deal_name": "Rooftop unit replacement, Maple Street Office Park",
+          "account": "Maple Street Office Park",
+          "contact": "Gloria Reyes",
+          "contact_email": "gloria.reyes@maple-office.example",
+          "stage": "Negotiation",
+          "amount": 48500,
+          "owner": "Tom Becker",
+          "next_step": "Send revised financing options",
+          "days_idle": 17,
+          "priority": "high"
+        },
+        {
+          "id": "D-1004",
+          "deal_name": "Heat pump retrofit, Oak Grove School",
+          "account": "Oak Grove School",
+          "contact": "Principal Haynes",
+          "contact_email": "haynes@oakgrove-school.example",
+          "stage": "Proposal Sent",
+          "amount": 31000,
+          "owner": "Jess Palmer",
+          "next_step": "Answer board questions on rebates",
+          "days_idle": 13,
+          "priority": "medium"
+        }
+      ],
+      "inbox": [
+        {
+          "id": "M-101",
+          "from": "mia.torres@mail.example",
+          "subject": "No heat since last night!!",
+          "category": "urgent",
+          "sla_hours": 4,
+          "hours_elapsed": 11.3,
+          "sla_status": "breach"
+        },
+        {
+          "id": "M-102",
+          "from": "facilities@brookline-plaza.example",
+          "subject": "Quote request: 3 rooftop units",
+          "category": "lead",
+          "sla_hours": 24,
+          "hours_elapsed": 18.5,
+          "sla_status": "at_risk"
+        },
+        {
+          "id": "M-103",
+          "from": "ap@riverside-apts.example",
+          "subject": "Invoice 8841 question",
+          "category": "billing",
+          "sla_hours": 48,
+          "hours_elapsed": 47.0,
+          "sla_status": "at_risk"
+        },
+        {
+          "id": "M-104",
+          "from": "sales@leadgen-vendor.example",
+          "subject": "Partnership: exclusive local offer for HVAC contractors",
+          "category": "marketing",
+          "sla_hours": 72,
+          "hours_elapsed": 25.0,
+          "sla_status": "ok"
+        }
+      ],
+      "marketing_ideas": [
+        {
+          "title": "Seasonal demand recovery push",
+          "why": "Leads are down 32.0% against the 3-week baseline.",
+          "draft": "Short email and SMS to past customers with a seasonal checklist and a limited-slot booking link."
+        },
+        {
+          "title": "Ad spend review",
+          "why": "Cost per lead is up 49.3%.",
+          "draft": "Pause the weakest campaign, refresh ad copy, and re-test one new offer for a week."
+        }
+      ]
+    },
+    "dental": {
+      "name": "Brightside Family Dental",
+      "industry": "Family dental clinic",
+      "owner": "Dr. Priya Nair",
+      "open_pipeline": 54600.0,
+      "latest_kpis": {
+        "week_start": "2026-12-07",
+        "leads": 25.0,
+        "booked": 20.0,
+        "revenue": 55500.0,
+        "first_response_hours": 7.9,
+        "review_score": 4.3,
+        "cost_per_lead": 60.0
+      },
+      "latest_week": "2026-12-07",
+      "kpi_findings": [
+        {
+          "metric": "first_response_hours",
+          "label": "First response time (hours)",
+          "latest": 7.9,
+          "baseline": 3.1,
+          "change_pct": 154.8,
+          "direction": "negative",
+          "severity": "high"
+        },
+        {
+          "metric": "review_score",
+          "label": "Review/CSAT score",
+          "latest": 4.3,
+          "baseline": 4.77,
+          "change_pct": -9.8,
+          "direction": "negative",
+          "severity": "medium"
+        }
+      ],
+      "stalled_deals": [
+        {
+          "id": "D-2001",
+          "deal_name": "Corporate dental plan, Harbor Logistics",
+          "account": "Harbor Logistics",
+          "contact": "Beth Calloway",
+          "contact_email": "beth.calloway@harbor-log.example",
+          "stage": "Proposal Sent",
+          "amount": 22000,
+          "owner": "Alicia Moreno",
+          "next_step": "Review plan tiers with HR",
+          "days_idle": 13,
+          "priority": "medium"
+        },
+        {
+          "id": "D-2003",
+          "deal_name": "Implant case, Chen",
+          "account": "Chen Household",
+          "contact": "Wei Chen",
+          "contact_email": "wei.chen@mail.example",
+          "stage": "Negotiation",
+          "amount": 9800,
+          "owner": "Dr. Priya Nair",
+          "next_step": "Insurance pre-authorization pending",
+          "days_idle": 11,
+          "priority": "medium"
+        }
+      ],
+      "inbox": [
+        {
+          "id": "M-201",
+          "from": "pat.nguyen@mail.example",
+          "subject": "Terrible wait time and a billing error",
+          "category": "complaint",
+          "sla_hours": 24,
+          "hours_elapsed": 40.9,
+          "sla_status": "breach"
+        },
+        {
+          "id": "M-203",
+          "from": "claims@carrier-example.example",
+          "subject": "Insurance pre-auth needed for implant (Chen)",
+          "category": "billing",
+          "sla_hours": 48,
+          "hours_elapsed": 72.0,
+          "sla_status": "breach"
+        },
+        {
+          "id": "M-202",
+          "from": "chidi.okafor@mail.example",
+          "subject": "New patient: clear aligner consult",
+          "category": "lead",
+          "sla_hours": 24,
+          "hours_elapsed": 1.5,
+          "sla_status": "ok"
+        },
+        {
+          "id": "M-204",
+          "from": "news@dental-marketing-weekly.example",
+          "subject": "Newsletter: 10 holiday promo ideas",
+          "category": "noise",
+          "sla_hours": null,
+          "hours_elapsed": 3.0,
+          "sla_status": "none"
+        }
+      ],
+      "marketing_ideas": [
+        {
+          "title": "Service recovery note, pause review requests",
+          "why": "Review score fell 9.8%. Fix the cause before asking for more reviews.",
+          "draft": "Personal apology email to affected patients, then restart review requests after the wait-time issue is resolved."
+        }
+      ]
+    },
+    "saas": {
+      "name": "Northwind Cloud Advisors",
+      "industry": "B2B SaaS consultancy",
+      "owner": "Marcus Lee",
+      "open_pipeline": 170500.0,
+      "latest_kpis": {
+        "week_start": "2026-12-07",
+        "leads": 19.0,
+        "booked": 8.0,
+        "revenue": 64000.0,
+        "first_response_hours": 5.1,
+        "review_score": 4.6,
+        "cost_per_lead": 178.95
+      },
+      "latest_week": "2026-12-07",
+      "kpi_findings": [
+        {
+          "metric": "booked",
+          "label": "Booked jobs/appointments/calls",
+          "latest": 8.0,
+          "baseline": 5.33,
+          "change_pct": 50.0,
+          "direction": "positive",
+          "severity": "info"
+        },
+        {
+          "metric": "leads",
+          "label": "Leads",
+          "latest": 19.0,
+          "baseline": 13.0,
+          "change_pct": 46.2,
+          "direction": "positive",
+          "severity": "info"
+        },
+        {
+          "metric": "cost_per_lead",
+          "label": "Cost per lead",
+          "latest": 178.95,
+          "baseline": 236.81,
+          "change_pct": -24.4,
+          "direction": "positive",
+          "severity": "info"
+        }
+      ],
+      "stalled_deals": [
+        {
+          "id": "D-3002",
+          "deal_name": "AI support-desk pilot, Fernwood Insurance",
+          "account": "Fernwood Insurance",
+          "contact": "Helen Park",
+          "contact_email": "helen.park@fernwood-ins.example",
+          "stage": "Proposal Sent",
+          "amount": 40000,
+          "owner": "Marcus Lee",
+          "next_step": "Resolve SOW redlines",
+          "days_idle": 21,
+          "priority": "high"
+        },
+        {
+          "id": "D-3004",
+          "deal_name": "Onboarding redesign, Tidewater Software",
+          "account": "Tidewater Software",
+          "contact": "Greg Lund",
+          "contact_email": "greg.lund@tidewater-sw.example",
+          "stage": "Negotiation",
+          "amount": 27500,
+          "owner": "Nadia Frost",
+          "next_step": "Confirm kickoff date",
+          "days_idle": 12,
+          "priority": "medium"
+        }
+      ],
+      "inbox": [
+        {
+          "id": "M-301",
+          "from": "helen.park@fernwood-ins.example",
+          "subject": "Re: SOW redlines (Fernwood pilot)",
+          "category": "client",
+          "sla_hours": 24,
+          "hours_elapsed": 92.0,
+          "sla_status": "breach"
+        },
+        {
+          "id": "M-302",
+          "from": "events@revops-summit.example",
+          "subject": "Webinar speaker invitation, RevOps Summit",
+          "category": "marketing",
+          "sla_hours": 72,
+          "hours_elapsed": 69.0,
+          "sla_status": "at_risk"
+        },
+        {
+          "id": "M-303",
+          "from": "ravi.menon@cobalt-freight.example",
+          "subject": "Production outage question from Cobalt",
+          "category": "urgent",
+          "sla_hours": 4,
+          "hours_elapsed": 2.8,
+          "sla_status": "ok"
+        },
+        {
+          "id": "M-304",
+          "from": "billing@video-tool.example",
+          "subject": "Receipt for your subscription",
+          "category": "noise",
+          "sla_hours": null,
+          "hours_elapsed": 24.0,
+          "sla_status": "none"
+        }
+      ],
+      "marketing_ideas": [
+        {
+          "title": "Amplify what is working",
+          "why": "Leads are up 46.2% against the 3-week baseline.",
+          "draft": "LinkedIn post and short case-study teaser that capture the new inbound interest, plus a gated checklist."
+        },
+        {
+          "title": "Speaking slot as a content engine",
+          "why": "An open speaker invitation is close to its response window.",
+          "draft": "Accept the invitation, then turn the talk into a post series and a follow-up lead magnet."
+        }
+      ]
+    }
+  },
+  "approval_queue": [
+    {
+      "business": "hvac",
+      "kind": "phone_call_task",
+      "priority": "high",
+      "title": "Call back now: No heat since last night!!",
+      "why": "Safety-related request, 11.3h old against a 4h SLA. Email is not enough.",
+      "target": "Phone call to mia.torres@mail.example",
+      "draft": "Dispatch the on-call technician and call the customer. Do not rely on email.",
+      "id": "A-001",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "gmail_draft",
+      "priority": "high",
+      "title": "Reply draft: Insurance pre-auth needed for implant (Chen)",
+      "why": "Billing message, 72.0h old, SLA 48h (breach).",
+      "target": "Gmail draft to claims@carrier-example.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Insurance pre-auth needed for implant (Chen). We are looking into it today and will follow up with specifics shortly.\n\nBest,\nBrightside Family Dental",
+      "id": "A-002",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "gmail_draft",
+      "priority": "high",
+      "title": "Reply draft: Terrible wait time and a billing error",
+      "why": "Complaint message, 40.9h old, SLA 24h (breach).",
+      "target": "Gmail draft to pat.nguyen@mail.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Terrible wait time and a billing error. We are looking into it today and will follow up with specifics shortly.\n\nBest,\nBrightside Family Dental",
+      "id": "A-003",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "gmail_draft",
+      "priority": "high",
+      "title": "Follow-up on Rooftop unit replacement, Maple Street Office Park",
+      "why": "17 days without activity, Negotiation, $48,500.",
+      "target": "Gmail draft to gloria.reyes@maple-office.example, plus Zoho task on deal D-1001",
+      "draft": "Subject: Checking in on Rooftop unit replacement, Maple Street Office Park\n\nHi Gloria,\n\nFollowing up on Rooftop unit replacement, Maple Street Office Park. Next step on our side: Send revised financing options. Would a short call this week help move it forward?\n\nThanks,\nTom Becker",
+      "id": "A-004",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "gmail_draft",
+      "priority": "high",
+      "title": "Follow-up on AI support-desk pilot, Fernwood Insurance",
+      "why": "21 days without activity, Proposal Sent, $40,000.",
+      "target": "Gmail draft to helen.park@fernwood-ins.example, plus Zoho task on deal D-3002",
+      "draft": "Subject: Checking in on AI support-desk pilot, Fernwood Insurance\n\nHi Helen,\n\nFollowing up on AI support-desk pilot, Fernwood Insurance. Next step on our side: Resolve SOW redlines. Would a short call this week help move it forward?\n\nThanks,\nMarcus Lee",
+      "id": "A-005",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "gmail_draft",
+      "priority": "high",
+      "title": "Reply draft: Re: SOW redlines (Fernwood pilot)",
+      "why": "Client message, 92.0h old, SLA 24h (breach).",
+      "target": "Gmail draft to helen.park@fernwood-ins.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Re: SOW redlines (Fernwood pilot). We are looking into it today and will follow up with specifics shortly.\n\nBest,\nNorthwind Cloud Advisors",
+      "id": "A-006",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Follow-up on Corporate dental plan, Harbor Logistics",
+      "why": "13 days without activity, Proposal Sent, $22,000.",
+      "target": "Gmail draft to beth.calloway@harbor-log.example, plus Zoho task on deal D-2001",
+      "draft": "Subject: Checking in on Corporate dental plan, Harbor Logistics\n\nHi Beth,\n\nFollowing up on Corporate dental plan, Harbor Logistics. Next step on our side: Review plan tiers with HR. Would a short call this week help move it forward?\n\nThanks,\nAlicia Moreno",
+      "id": "A-007",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Follow-up on Implant case, Chen",
+      "why": "11 days without activity, Negotiation, $9,800.",
+      "target": "Gmail draft to wei.chen@mail.example, plus Zoho task on deal D-2003",
+      "draft": "Subject: Checking in on Implant case, Chen\n\nHi Wei,\n\nFollowing up on Implant case, Chen. Next step on our side: Insurance pre-authorization pending. Would a short call this week help move it forward?\n\nThanks,\nDr. Priya Nair",
+      "id": "A-008",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "zoho_task",
+      "priority": "medium",
+      "title": "Ops review: First response time (hours) +154.8%",
+      "why": "Latest 7.9 against baseline 3.1.",
+      "target": "Zoho task for Dr. Priya Nair",
+      "draft": "Review why first response time (hours) moved +154.8% and report root cause by Friday.",
+      "id": "A-009",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Follow-up on Heat pump retrofit, Oak Grove School",
+      "why": "13 days without activity, Proposal Sent, $31,000.",
+      "target": "Gmail draft to haynes@oakgrove-school.example, plus Zoho task on deal D-1004",
+      "draft": "Subject: Checking in on Heat pump retrofit, Oak Grove School\n\nHi Haynes,\n\nFollowing up on Heat pump retrofit, Oak Grove School. Next step on our side: Answer board questions on rebates. Would a short call this week help move it forward?\n\nThanks,\nJess Palmer",
+      "id": "A-010",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "zoho_task",
+      "priority": "medium",
+      "title": "Ops review: Cost per lead +49.3%",
+      "why": "Latest 74.14 against baseline 49.65.",
+      "target": "Zoho task for Dana Whitfield",
+      "draft": "Review why cost per lead moved +49.3% and report root cause by Friday.",
+      "id": "A-011",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "zoho_task",
+      "priority": "medium",
+      "title": "Ops review: Leads -32.0%",
+      "why": "Latest 29.0 against baseline 42.67.",
+      "target": "Zoho task for Dana Whitfield",
+      "draft": "Review why leads moved -32.0% and report root cause by Friday.",
+      "id": "A-012",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Reply draft: Invoice 8841 question",
+      "why": "Billing message, 47.0h old, SLA 48h (at risk).",
+      "target": "Gmail draft to ap@riverside-apts.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Invoice 8841 question. We are looking into it today and will follow up with specifics shortly.\n\nBest,\nSummit Comfort HVAC",
+      "id": "A-013",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Reply draft: Quote request: 3 rooftop units",
+      "why": "Lead message, 18.5h old, SLA 24h (at risk).",
+      "target": "Gmail draft to facilities@brookline-plaza.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Quote request: 3 rooftop units. We are looking into it today and will follow up with specifics shortly.\n\nBest,\nSummit Comfort HVAC",
+      "id": "A-014",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Follow-up on Onboarding redesign, Tidewater Software",
+      "why": "12 days without activity, Negotiation, $27,500.",
+      "target": "Gmail draft to greg.lund@tidewater-sw.example, plus Zoho task on deal D-3004",
+      "draft": "Subject: Checking in on Onboarding redesign, Tidewater Software\n\nHi Greg,\n\nFollowing up on Onboarding redesign, Tidewater Software. Next step on our side: Confirm kickoff date. Would a short call this week help move it forward?\n\nThanks,\nNadia Frost",
+      "id": "A-015",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "gmail_draft",
+      "priority": "medium",
+      "title": "Reply draft: Webinar speaker invitation, RevOps Summit",
+      "why": "Marketing message, 69.0h old, SLA 72h (at risk).",
+      "target": "Gmail draft to events@revops-summit.example",
+      "draft": "Hi,\n\nThanks for reaching out about: Webinar speaker invitation, RevOps Summit. We are looking into it today and will follow up with specifics shortly.\n\nBest,\nNorthwind Cloud Advisors",
+      "id": "A-016",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "dental",
+      "kind": "content_draft",
+      "priority": "low",
+      "title": "Content: Service recovery note, pause review requests",
+      "why": "Review score fell 9.8%. Fix the cause before asking for more reviews.",
+      "target": "Google Docs content calendar",
+      "draft": "Personal apology email to affected patients, then restart review requests after the wait-time issue is resolved.",
+      "id": "A-017",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "content_draft",
+      "priority": "low",
+      "title": "Content: Ad spend review",
+      "why": "Cost per lead is up 49.3%.",
+      "target": "Google Docs content calendar",
+      "draft": "Pause the weakest campaign, refresh ad copy, and re-test one new offer for a week.",
+      "id": "A-018",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "hvac",
+      "kind": "content_draft",
+      "priority": "low",
+      "title": "Content: Seasonal demand recovery push",
+      "why": "Leads are down 32.0% against the 3-week baseline.",
+      "target": "Google Docs content calendar",
+      "draft": "Short email and SMS to past customers with a seasonal checklist and a limited-slot booking link.",
+      "id": "A-019",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "content_draft",
+      "priority": "low",
+      "title": "Content: Amplify what is working",
+      "why": "Leads are up 46.2% against the 3-week baseline.",
+      "target": "Google Docs content calendar",
+      "draft": "LinkedIn post and short case-study teaser that capture the new inbound interest, plus a gated checklist.",
+      "id": "A-020",
+      "requires_approval": true,
+      "status": "pending_approval"
+    },
+    {
+      "business": "saas",
+      "kind": "content_draft",
+      "priority": "low",
+      "title": "Content: Speaking slot as a content engine",
+      "why": "An open speaker invitation is close to its response window.",
+      "target": "Google Docs content calendar",
+      "draft": "Accept the invitation, then turn the talk into a post series and a follow-up lead magnet.",
+      "id": "A-021",
+      "requires_approval": true,
+      "status": "pending_approval"
+    }
+  ],
+  "correlated_insights": [
+    {
+      "kind": "kpi_mail_deal",
+      "business": "dental",
+      "severity": "high",
+      "join": {
+        "business_unit": "dental",
+        "match": "business_unit"
+      },
+      "sources": {
+        "google_sheets": [
+          "first_response_hours",
+          "review_score"
+        ],
+        "gmail": [
+          "M-201",
+          "M-203"
+        ],
+        "zoho_crm": [
+          "D-2001",
+          "D-2003"
+        ]
+      },
+      "insight": "Slow service signals (First response time (hours) +154.8%, Review/CSAT score -9.8%) line up with 2 messages near or past their window and 2 stalled deals ($31,800). Response time is the likely common cause.",
+      "recommended_action": "Fix first-response coverage this week, then re-engage the stalled deals.",
+      "id": "C-001"
+    },
+    {
+      "kind": "thread_to_deal",
+      "business": "dental",
+      "severity": "high",
+      "join": {
+        "business_unit": "dental",
+        "match": "account_name"
+      },
+      "sources": {
+        "gmail": [
+          "M-203"
+        ],
+        "zoho_crm": [
+          "D-2003"
+        ],
+        "google_sheets": []
+      },
+      "insight": "The unanswered thread 'Insurance pre-auth needed for implant (Chen)' (72.0h vs 48h window) is likely why the $9,800 deal has been idle for 11 days.",
+      "recommended_action": "Reply to the thread first, then log the activity on deal D-2003.",
+      "id": "C-002"
+    },
+    {
+      "kind": "kpi_mail_deal",
+      "business": "hvac",
+      "severity": "high",
+      "join": {
+        "business_unit": "hvac",
+        "match": "business_unit"
+      },
+      "sources": {
+        "google_sheets": [
+          "cost_per_lead",
+          "leads",
+          "booked",
+          "revenue"
+        ],
+        "gmail": [
+          "M-101",
+          "M-102",
+          "M-103"
+        ],
+        "zoho_crm": [
+          "D-1001",
+          "D-1004"
+        ]
+      },
+      "insight": "Top of funnel is soft (Cost per lead +49.3%, Leads -32.0%, Booked jobs/appointments/calls -22.6%) while 2 deals ($79,500) sit idle. Both ends of the pipeline need attention.",
+      "recommended_action": "Re-engage the stalled deals now and run a demand push to refill the funnel.",
+      "id": "C-003"
+    },
+    {
+      "kind": "thread_to_deal",
+      "business": "saas",
+      "severity": "high",
+      "join": {
+        "business_unit": "saas",
+        "match": "exact_sender"
+      },
+      "sources": {
+        "gmail": [
+          "M-303"
+        ],
+        "zoho_crm": [
+          "D-3001"
+        ],
+        "google_sheets": []
+      },
+      "insight": "Cobalt Freight reports a problem ('Production outage question from Cobalt', 2.8h old) while a $85,000 deal is open in Negotiation.",
+      "recommended_action": "Escalate to the account owner and respond before discussing the deal.",
+      "id": "C-004"
+    },
+    {
+      "kind": "thread_to_deal",
+      "business": "saas",
+      "severity": "high",
+      "join": {
+        "business_unit": "saas",
+        "match": "exact_sender"
+      },
+      "sources": {
+        "gmail": [
+          "M-301"
+        ],
+        "zoho_crm": [
+          "D-3002"
+        ],
+        "google_sheets": []
+      },
+      "insight": "The unanswered thread 'Re: SOW redlines (Fernwood pilot)' (92.0h vs 24h window) is likely why the $40,000 deal has been idle for 21 days.",
+      "recommended_action": "Reply to the thread first, then log the activity on deal D-3002.",
+      "id": "C-005"
+    },
+    {
+      "kind": "thread_to_deal",
+      "business": "hvac",
+      "severity": "medium",
+      "join": {
+        "business_unit": "hvac",
+        "match": "same_domain"
+      },
+      "sources": {
+        "gmail": [
+          "M-103"
+        ],
+        "zoho_crm": [
+          "D-1002"
+        ],
+        "google_sheets": []
+      },
+      "insight": "Thread 'Invoice 8841 question' is close to its reply window and belongs to open deal D-1002 ($12,000).",
+      "recommended_action": "Reply today and log it on the deal.",
+      "id": "C-006"
+    },
+    {
+      "kind": "kpi_mail_deal",
+      "business": "saas",
+      "severity": "medium",
+      "join": {
+        "business_unit": "saas",
+        "match": "business_unit"
+      },
+      "sources": {
+        "google_sheets": [
+          "booked",
+          "leads",
+          "cost_per_lead"
+        ],
+        "gmail": [
+          "M-301",
+          "M-302"
+        ],
+        "zoho_crm": [
+          "D-3002",
+          "D-3004"
+        ]
+      },
+      "insight": "Demand is up (Booked jobs/appointments/calls +50.0%, Leads +46.2%, Cost per lead -24.4%) but 2 deals ($67,500) are stalled. Capacity to convert, not demand, is the constraint.",
+      "recommended_action": "Assign follow-up owners for the stalled deals before spending more on lead generation.",
+      "id": "C-007"
+    },
+    {
+      "kind": "thread_to_deal",
+      "business": "dental",
+      "severity": "low",
+      "join": {
+        "business_unit": "dental",
+        "match": "exact_sender"
+      },
+      "sources": {
+        "gmail": [
+          "M-202"
+        ],
+        "zoho_crm": [
+          "D-2002"
+        ],
+        "google_sheets": []
+      },
+      "insight": "Fresh inbound from Okafor Family on open deal D-2002 ($5,400).",
+      "recommended_action": "Reply with next steps and update the deal's next step.",
+      "id": "C-008"
+    }
+  ],
+  "sources": {
+    "google_workspace": {
+      "sheets_rows": 12,
+      "gmail_messages": 12,
+      "sheets_origin": "sample",
+      "gmail_origin": "sample"
+    },
+    "zoho_crm": {
+      "deals": 16,
+      "origin": "sample"
+    }
+  },
+  "narrative": {
+    "summary": "3 businesses, $326,600 open pipeline, of which 6 deals ($178,800) are stalled. 4 messages breached SLA and 3 are at risk. 6 KPI flags need attention and 21 actions await human approval.",
+    "top_risks": [
+      "Summit Comfort HVAC: SLA breach on 'No heat since last night!!' (11.3h vs 4h).",
+      "Summit Comfort HVAC: Cost per lead +49.3% vs 3-week baseline.",
+      "Summit Comfort HVAC: Leads -32.0% vs 3-week baseline.",
+      "Brightside Family Dental: SLA breach on 'Terrible wait time and a billing error' (40.9h vs 24h).",
+      "Brightside Family Dental: SLA breach on 'Insurance pre-auth needed for implant (Chen)' (72.0h vs 48h).",
+      "Brightside Family Dental: First response time (hours) +154.8% vs 3-week baseline."
+    ],
+    "priorities": [
+      "Clear the safety-related and breached customer messages first.",
+      "Re-engage Maple Street Office Park (Rooftop unit replacement, Maple Street Office Park, $48,500, idle 17 days).",
+      "Re-engage Fernwood Insurance (AI support-desk pilot, Fernwood Insurance, $40,000, idle 21 days)."
+    ]
+  },
+  "skills": [
+    {
+      "name": "ops_triage",
+      "title": "Ops triage",
+      "description": "Classifies inbox messages, incoming requests and KPI anomalies, then stages the right reply draft, call task, CRM deal or ops-review task.",
+      "handles": [
+        "inbox_message",
+        "kpi_anomaly",
+        "incoming_request"
+      ],
+      "skill_md": "claude-project/skills/ops-triage/SKILL.md",
+      "python_module": "skills/ops_triage.py",
+      "skill_md_exists": true
+    },
+    {
+      "name": "crm_hygiene",
+      "title": "CRM hygiene",
+      "description": "Audits Zoho CRM deals across businesses, flags stale or incomplete deals and produces structured cleanup and follow-up actions.",
+      "handles": [
+        "stalled_deal",
+        "deal_data_gap",
+        "incoming_request"
+      ],
+      "skill_md": "claude-project/skills/crm-hygiene/SKILL.md",
+      "python_module": "skills/crm_hygiene.py",
+      "skill_md_exists": true
+    },
+    {
+      "name": "weekly_ops_reporting",
+      "title": "Weekly ops reporting",
+      "description": "Generates the weekly executive ops brief (Markdown) and the Google Docs append payload across all businesses.",
+      "handles": [
+        "schedule_tick"
+      ],
+      "skill_md": "claude-project/skills/weekly-ops-reporting/SKILL.md",
+      "python_module": "skills/weekly_ops_reporting.py",
+      "skill_md_exists": true
+    }
+  ],
+  "agent_run": {
+    "operational_signals": 23,
+    "skill_runs_total": 24,
+    "steps": 31,
+    "tool_calls": 37,
+    "failures": 7,
+    "self_corrected_steps": 2,
+    "repairs": 3,
+    "retries": 6,
+    "fallbacks": 1,
+    "failed_steps": 0,
+    "success_rate": 96.8,
+    "health": "attention",
+    "by_skill": {
+      "ops_triage": {
+        "runs": 13,
+        "steps": 14,
+        "self_corrected": 2,
+        "fallbacks": 0
+      },
+      "crm_hygiene": {
+        "runs": 10,
+        "steps": 16,
+        "self_corrected": 0,
+        "fallbacks": 1
+      },
+      "weekly_ops_reporting": {
+        "runs": 1,
+        "steps": 1,
+        "self_corrected": 0,
+        "fallbacks": 0
+      }
+    },
+    "by_business": {
+      "hvac": {
+        "runs": 11,
+        "steps": 14,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "dental": {
+        "runs": 7,
+        "steps": 9,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "saas": {
+        "runs": 6,
+        "steps": 8,
+        "self_corrected": 0,
+        "fallbacks": 1,
+        "failed": 0
+      }
+    }
+  },
+  "staged_counts": {
+    "deals": 1,
+    "tasks": 12,
+    "drafts": 14,
+    "call_tasks": 2,
+    "doc_appends": 1,
+    "deferred": 1
+  },
+  "crm_audit_summary": {
+    "deals_audited": 15,
+    "deals_flagged": 9,
+    "stale": 6,
+    "missing_next_step": 2,
+    "missing_amount": 1,
+    "pipeline_at_risk": 178800.0
+  }
+}

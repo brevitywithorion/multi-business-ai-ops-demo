@@ -1,0 +1,18 @@
+{
+  "_note": "SYNTHETIC EXAMPLE DATA shaped like a Gmail ops and marketing inbox pull (id, from, subject, snippet, received time). Not real mail.",
+  "as_of": "2026-12-14T09:00:00",
+  "messages": [
+    {"id": "M-101", "business": "hvac", "from": "mia.torres@mail.example", "subject": "No heat since last night!!", "snippet": "Our furnace stopped around 9pm. We have two kids and an infant at home and it is 18F outside. Please call us ASAP.", "received_at": "2026-12-13T21:40:00"},
+    {"id": "M-102", "business": "hvac", "from": "facilities@brookline-plaza.example", "subject": "Quote request: 3 rooftop units", "snippet": "We manage a small plaza and would like a quote to replace three aging rooftop units before spring.", "received_at": "2026-12-13T14:30:00"},
+    {"id": "M-103", "business": "hvac", "from": "ap@riverside-apts.example", "subject": "Invoice 8841 question", "snippet": "Can you confirm whether invoice 8841 includes the filter replacement? Our accountant needs it by Friday.", "received_at": "2026-12-12T10:00:00"},
+    {"id": "M-104", "business": "hvac", "from": "sales@leadgen-vendor.example", "subject": "Partnership: exclusive local offer for HVAC contractors", "snippet": "We can send you exclusive homeowner enquiries in your zip codes. Limited time offer.", "received_at": "2026-12-13T08:00:00"},
+    {"id": "M-201", "business": "dental", "from": "pat.nguyen@mail.example", "subject": "Terrible wait time and a billing error", "snippet": "I waited 50 minutes on Tuesday and then was charged for a procedure I did not have. I would like this fixed.", "received_at": "2026-12-12T16:05:00"},
+    {"id": "M-202", "business": "dental", "from": "chidi.okafor@mail.example", "subject": "New patient: clear aligner consult", "snippet": "Hi, I would like to book a consult for clear aligners for my daughter. Any openings next week?", "received_at": "2026-12-14T07:30:00"},
+    {"id": "M-203", "business": "dental", "from": "claims@carrier-example.example", "subject": "Insurance pre-auth needed for implant (Chen)", "snippet": "We still need the radiographs and narrative for the pre-authorization on the implant case.", "received_at": "2026-12-11T09:00:00"},
+    {"id": "M-204", "business": "dental", "from": "news@dental-marketing-weekly.example", "subject": "Newsletter: 10 holiday promo ideas", "snippet": "This week: holiday promo ideas, review generation tips, unsubscribe at any time.", "received_at": "2026-12-14T06:00:00"},
+    {"id": "M-301", "business": "saas", "from": "helen.park@fernwood-ins.example", "subject": "Re: SOW redlines (Fernwood pilot)", "snippet": "Legal has sent back redlines on sections 4 and 7. We would like to move quickly if we can resolve them this week.", "received_at": "2026-12-10T13:00:00"},
+    {"id": "M-302", "business": "saas", "from": "events@revops-summit.example", "subject": "Webinar speaker invitation, RevOps Summit", "snippet": "We would love to have a Northwind speaker present on AI in revenue operations. Slots close soon.", "received_at": "2026-12-11T12:00:00"},
+    {"id": "M-303", "business": "saas", "from": "ravi.menon@cobalt-freight.example", "subject": "Production outage question from Cobalt", "snippet": "Our dashboard feed is down since 6am. Is this related to the migration work you did last week?", "received_at": "2026-12-14T06:10:00"},
+    {"id": "M-304", "business": "saas", "from": "billing@video-tool.example", "subject": "Receipt for your subscription", "snippet": "Thanks for your payment. Your receipt is attached.", "received_at": "2026-12-13T09:00:00"}
+  ]
+}

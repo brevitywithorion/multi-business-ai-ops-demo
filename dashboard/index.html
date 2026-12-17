@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Business AI Ops: Automation Status</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#14181f; --muted:#5b6575; --line:#e2e6ec; --accent:#2f6fed; --ok:#15803d; --okbg:#dcfce7; --warn:#a16207; --warnbg:#fef3c7; --bad:#b91c1c; --badbg:#fee2e2; --code:#f1f3f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1318; --card:#171c23; --text:#e8ecf2; --muted:#9aa5b5; --line:#262d38; --accent:#6c9bff; --ok:#4ade80; --okbg:#12311f; --warn:#facc15; --warnbg:#3a2f0b; --bad:#f87171; --badbg:#3b1616; --code:#1d232c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 10px; }
+  .muted { color:var(--muted); } .small { font-size:12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .banner { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:8px 12px; margin-bottom:12px; }
+  .grid { display:grid; gap:12px; } .tiles { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  .biz { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; overflow-x:auto; }
+  .grid .card { margin-bottom:0; }
+  .tile .v { font-size:24px; font-weight:650; } .tile .l { color:var(--muted); font-size:12px; }
+  .biz .card { cursor:pointer; } .biz .card.sel { outline:2px solid var(--accent); }
+  .pill { display:inline-block; border-radius:999px; padding:1px 9px; font-size:12px; font-weight:600; background:var(--code); }
+  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.warn { background:var(--warnbg); color:var(--warn); } .pill.bad { background:var(--badbg); color:var(--bad); }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; } td.n, th.n { text-align:right; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:var(--code); }
+  pre { background:var(--code); border-radius:8px; padding:8px 10px; overflow-x:auto; margin:6px 0; white-space:pre-wrap; font-size:12px; }
+  .attempt { border-left:3px solid var(--line); padding:2px 0 2px 10px; margin:8px 0; }
+  .attempt.err { border-color:var(--bad); } .attempt.ok { border-color:var(--ok); }
+  .diff .from { color:var(--bad); text-decoration:line-through; } .diff .to { color:var(--ok); font-weight:600; }
+  select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Multi-Business AI Ops: Automation Status</h1>
+      <div class="muted small" id="sub"></div>
+    </div>
+    <div class="bar">
+      <button id="runBtn" disabled>Run pipeline now</button>
+      <label class="small"><input type="checkbox" id="auto" disabled> Auto-refresh (5s)</label>
+      <span class="small muted" id="stamp"></span>
+    </div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <div id="app"></div>
+</main>
+<script src="../output/dashboard_data.js"></script>
+<script>
+"use strict";
+let DATA = window.OPS_DATA || null;
+let served = false, selected = "all", openRun = null, timer = null;
+
+const h = (tag, attrs, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+};
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const pill = (text, tone) => h("span", { class: "pill " + (tone || "") }, text);
+const tone = s => ({ succeeded:"ok", self_corrected:"warn", recovered_after_retry:"warn", completed_with_fallback:"bad", fallback_applied:"bad", failed:"bad", healthy:"ok", attention:"warn", failing:"bad", high:"bad", medium:"warn", low:"" }[s] || "");
+const label = s => String(s).replaceAll("_", " ");
+const table = (cols, rows, opts = {}) => h("table", {}, h("thead", {}, h("tr", {}, cols.map((c, i) => h("th", { class: (opts.num || []).includes(i) ? "n" : "" }, c)))), h("tbody", {}, rows));
+
+async function load() {
+  try { const r = await fetch("/api/data", { cache: "no-store" }); if (r.ok) { DATA = await r.json(); served = true; } } catch (e) { served = false; }
+  render();
+}
+async function runNow() {
+  const b = document.getElementById("runBtn"); b.disabled = true; b.textContent = "Running...";
+  try { const r = await fetch("/api/run", { method: "POST" }); if (r.ok) DATA = await r.json(); } finally { b.textContent = "Run pipeline now"; render(); }
+}
+
+function render() {
+  const app = document.getElementById("app"); app.replaceChildren();
+  document.getElementById("runBtn").disabled = !served;
+  document.getElementById("auto").disabled = !served;
+  document.getElementById("banner").style.display = served ? "none" : "block";
+  document.getElementById("banner").textContent = DATA ? "Showing the last saved run from output/ (opened from disk). Start serve_dashboard.py to enable Run pipeline now and auto-refresh." : "No data found. Run python3 run_demo.py --demo first.";
+  if (!DATA) return;
+  const { report, trace } = DATA, sum = trace.summary, t = report.totals;
+  document.getElementById("sub").textContent = "SYNTHETIC EXAMPLE DATA. Run as of " + report.meta.as_of + " (" + report.meta.mode + " mode, router: " + trace.meta.router + "). Nothing is sent: every action is staged for human approval.";
+  document.getElementById("stamp").textContent = "refreshed " + new Date().toLocaleTimeString();
+  const bizKeys = Object.keys(report.businesses);
+  const inBiz = b => selected === "all" || b === selected;
+
+  const tiles = [
+    ["Pipeline run health", h("span", {}, pill(label(sum.health), tone(sum.health)), " ", sum.success_rate + "%")],
+    ["Signals triaged", sum.operational_signals], ["Skill runs", sum.skill_runs_total], ["Tool calls", sum.tool_calls],
+    ["Self-corrected steps", sum.self_corrected_steps], ["Fallbacks deferred", sum.fallbacks],
+    ["Stalled Zoho deals", t.stalled_deals + " (" + money(t.stalled_value) + ")"], ["KPI flags (neg)", t.negative_kpi_flags],
+    ["Reply-window breaches", t.sla_breaches], ["Awaiting approval", t.pending_approvals],
+  ];
+  app.append(h("div", { class: "grid tiles" }, tiles.map(([l, v]) => h("div", { class: "card tile" }, h("div", { class: "v" }, v), h("div", { class: "l" }, l)))));
+
+  app.append(h("div", { class: "grid biz" },
+    h("div", { class: "card" + (selected === "all" ? " sel" : ""), onclick: () => { selected = "all"; render(); } }, h("h2", {}, "All 3 businesses"), h("div", { class: "muted" }, "Show everything"), h("div", { class: "small muted" }, "Click a business to filter the tables below.")),
+    bizKeys.map(k => {
+      const b = report.businesses[k], s = sum.by_business[k] || {};
+      const status = s.failed ? "failing" : (s.fallbacks ? "attention" : "healthy");
+      const breaches = b.inbox.filter(m => m.sla_status === "breach").length;
+      const flags = b.kpi_findings.filter(f => f.direction === "negative").length;
+      return h("div", { class: "card" + (selected === k ? " sel" : ""), onclick: () => { selected = k; render(); } },
+        h("h2", {}, b.name, " ", pill(label(status), tone(status))),
+        h("div", { class: "muted small" }, b.industry),
+        h("div", {}, s.runs + " runs, " + s.self_corrected + " self-corrected, " + s.fallbacks + " fallback"),
+        h("div", {}, b.stalled_deals.length + " stalled deals, " + flags + " negative KPI flags, " + breaches + " breaches"),
+        h("div", { class: "small muted" }, "Open pipeline " + money(b.open_pipeline)));
+    })));
+
+  app.append(h("div", { class: "card" }, h("h2", {}, "Skills registry (run counts)"),
+    table(["Skill", "Handles", "Runs", "Steps", "Self-corrected", "Fallbacks", "Claude prompt / Python module"],
+      trace.skills.map(sk => { const c = sum.by_skill[sk.name]; return h("tr", {}, h("td", {}, h("b", {}, sk.name), h("div", { class: "small muted" }, sk.description)), h("td", {}, sk.handles.map(label).join(", ")), h("td", { class: "n" }, c.runs), h("td", { class: "n" }, c.steps), h("td", { class: "n" }, c.self_corrected), h("td", { class: "n" }, c.fallbacks), h("td", { class: "small" }, sk.skill_md, h("br"), sk.python_module)); }), { num: [2, 3, 4, 5] })));
+
+  const runs = trace.runs.filter(r => inBiz(r.business));
+  app.append(h("div", { class: "card" }, h("h2", {}, "Agent run trace (" + runs.length + " runs, click a row)"),
+    table(["Signal", "Business", "Triage decision", "Skill / workflow", "Steps", "Status"],
+      runs.flatMap(r => {
+        const rows = [h("tr", { class: "click", onclick: () => { openRun = openRun === r.signal_id ? null : r.signal_id; render(); } },
+          h("td", {}, r.signal_id, h("div", { class: "small muted" }, r.title.slice(0, 70))), h("td", {}, report.businesses[r.business].name),
+          h("td", { class: "small" }, r.decision.reason), h("td", {}, r.skill_call.skill, h("div", { class: "small muted" }, r.skill_call.workflow)),
+          h("td", {}, r.steps.map(s => s.tool).join(", ")), h("td", {}, pill(label(r.status), tone(r.status))))];
+        if (openRun === r.signal_id) rows.push(h("tr", {}, h("td", { colspan: 6 }, r.steps.map(stepView))));
+        return rows;
+      }))));
+
+  const fixed = trace.runs.filter(r => inBiz(r.business)).flatMap(r => r.steps.filter(s => s.status !== "succeeded").map(s => [r, s]));
+  if (fixed.length) app.append(h("div", { class: "card" }, h("h2", {}, "Self-correction log"),
+    fixed.map(([r, s]) => h("div", {}, h("b", {}, r.signal_id + " " + s.tool + " "), pill(label(s.status), tone(s.status)), stepView(s)))));
+
+  const corr = report.correlated_insights.filter(c => inBiz(c.business));
+  app.append(h("div", { class: "card" }, h("h2", {}, "Dual-source join: Google Workspace + Zoho CRM"),
+    table(["ID", "Severity", "Business", "Sheets KPI", "Gmail", "Zoho deals", "Insight"],
+      corr.map(c => h("tr", {}, h("td", {}, c.id), h("td", {}, pill(c.severity, tone(c.severity))), h("td", {}, report.businesses[c.business].name),
+        h("td", { class: "small" }, c.sources.google_sheets.join(", ") || "n/a"), h("td", { class: "small" }, c.sources.gmail.join(", ")), h("td", { class: "small" }, c.sources.zoho_crm.join(", ")),
+        h("td", {}, c.insight, h("div", { class: "small muted" }, "Join: " + label(c.join.match) + ". Next: " + c.recommended_action)))))));
+
+  const deals = Object.entries(report.businesses).filter(([k]) => inBiz(k)).flatMap(([k, b]) => b.stalled_deals.map(d => [b.name, d]));
+  app.append(h("div", { class: "card" }, h("h2", {}, "Stalled Zoho deals"),
+    table(["Business", "Deal", "Stage", "Amount", "Idle days", "Owner", "Priority"], deals.map(([n, d]) => h("tr", {}, h("td", {}, n), h("td", {}, d.deal_name + " (" + d.id + ")"), h("td", {}, d.stage), h("td", { class: "n" }, money(d.amount)), h("td", { class: "n" }, d.days_idle), h("td", {}, d.owner), h("td", {}, pill(d.priority, tone(d.priority))))), { num: [3, 4] })));
+
+  const flags = Object.entries(report.businesses).filter(([k]) => inBiz(k)).flatMap(([k, b]) => b.kpi_findings.map(f => [b.name, f]));
+  app.append(h("div", { class: "card" }, h("h2", {}, "KPI flags (Google Sheets)"),
+    table(["Business", "Metric", "Latest", "3-week baseline", "Change", "Signal"], flags.map(([n, f]) => h("tr", {}, h("td", {}, n), h("td", {}, f.label), h("td", { class: "n" }, f.latest), h("td", { class: "n" }, f.baseline), h("td", { class: "n" }, (f.change_pct > 0 ? "+" : "") + f.change_pct + "%"), h("td", {}, pill(f.direction, f.direction === "negative" ? "bad" : "ok")))), { num: [2, 3, 4] })));
+
+  const q = report.approval_queue.filter(a => inBiz(a.business));
+  app.append(h("div", { class: "card" }, h("h2", {}, "Human-in-the-loop approval queue (" + q.length + ")"),
+    table(["ID", "Priority", "Business", "Action", "Target"], q.flatMap(a => [h("tr", {}, h("td", {}, a.id), h("td", {}, pill(a.priority, tone(a.priority))), h("td", {}, report.businesses[a.business].name), h("td", {}, a.title, h("div", { class: "small muted" }, a.why)), h("td", { class: "small" }, a.target)), h("tr", {}, h("td", { colspan: 5 }, h("details", {}, h("summary", { class: "small muted" }, "Draft text (pending approval)"), h("pre", {}, a.draft))))]))));
+
+  if (report.meta.warnings.length) app.append(h("div", { class: "card" }, h("h2", {}, "Run warnings"), report.meta.warnings.map(w => h("div", { class: "small" }, w))));
+}
+
+function stepView(s) {
+  return h("div", {}, s.attempts.map(a => h("div", { class: "attempt " + (a.outcome === "ok" ? "ok" : "err") },
+    h("b", {}, "Attempt " + a.n + ": " + a.outcome),
+    a.error && h("div", {}, a.error.code + " (HTTP " + a.error.status + "): " + a.error.message),
+    a.diagnosis && h("div", { class: "small muted" }, "Diagnosis: " + label(a.diagnosis.class) + ". Strategy: " + label(a.diagnosis.strategy) + ". " + a.diagnosis.reason),
+    a.repair && h("div", { class: "diff small" }, "Repair (" + a.repair.by + "): ", a.repair.changes.map(c => h("span", {}, c.field + " ", h("span", { class: "from" }, JSON.stringify(c.from)), " to ", h("span", { class: "to" }, JSON.stringify(c.to)), " [" + label(c.rule) + "]  "))),
+    a.waited_s && h("div", { class: "small muted" }, "Waited " + a.waited_s + "s (virtual clock, no real sleep) before the next attempt."),
+    a.outcome === "ok" && h("div", { class: "small muted" }, "Result: " + JSON.stringify(a.result)))),
+    s.status === "fallback_applied" && h("div", { class: "small" }, "Fallback: action deferred as " + s.result.id + " for the n8n retry queue."));
+}
+
+document.getElementById("runBtn").addEventListener("click", runNow);
+document.getElementById("auto").addEventListener("change", e => { clearInterval(timer); if (e.target.checked) timer = setInterval(load, 5000); });
+if (DATA) render();
+load();
+</script>
+</body>
+</html>

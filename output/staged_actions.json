@@ -1,0 +1,276 @@
+{
+  "deals": [
+    {
+      "id": "deal_0001",
+      "Deal_Name": "Brookline Plaza: new inquiry",
+      "Stage": "Qualification",
+      "Amount": 18000,
+      "Closing_Date": "2027-03-20",
+      "Business_Unit": "hvac",
+      "Account_Name": "Brookline Plaza",
+      "Contact_Name": "Priya Anand",
+      "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_0014",
+      "Subject": "Follow up: AI support-desk pilot, Fernwood Insurance",
+      "What_Id": "D-3002",
+      "Due_Date": "2026-12-16",
+      "Priority": "High",
+      "Owner": "Marcus Lee",
+      "Description": "Stale deal: 21 days without activity"
+    },
+    {
+      "id": "task_0016",
+      "Subject": "Follow up: Rooftop unit replacement, Maple Street Office Park",
+      "What_Id": "D-1001",
+      "Due_Date": "2026-12-16",
+      "Priority": "High",
+      "Owner": "Tom Becker",
+      "Description": "Stale deal: 17 days without activity"
+    },
+    {
+      "id": "task_0018",
+      "Subject": "Follow up: Heat pump retrofit, Oak Grove School",
+      "What_Id": "D-1004",
+      "Due_Date": "2026-12-16",
+      "Priority": "Normal",
+      "Owner": "Jess Palmer",
+      "Description": "Stale deal: 13 days without activity"
+    },
+    {
+      "id": "task_0020",
+      "Subject": "Follow up: Corporate dental plan, Harbor Logistics",
+      "What_Id": "D-2001",
+      "Due_Date": "2026-12-16",
+      "Priority": "Normal",
+      "Owner": "Alicia Moreno",
+      "Description": "Stale deal: 13 days without activity"
+    },
+    {
+      "id": "task_0022",
+      "Subject": "Follow up: Onboarding redesign, Tidewater Software",
+      "What_Id": "D-3004",
+      "Due_Date": "2026-12-16",
+      "Priority": "Normal",
+      "Owner": "Nadia Frost",
+      "Description": "Stale deal: 12 days without activity"
+    },
+    {
+      "id": "task_0024",
+      "Subject": "Follow up: Implant case, Chen",
+      "What_Id": "D-2003",
+      "Due_Date": "2026-12-16",
+      "Priority": "Normal",
+      "Owner": "Dr. Priya Nair",
+      "Description": "Stale deal: 11 days without activity"
+    },
+    {
+      "id": "task_0025",
+      "Subject": "Fix deal data: Referral partner intro, Bluepeak Analytics",
+      "What_Id": "D-3005",
+      "Due_Date": "2026-12-19",
+      "Priority": "Normal",
+      "Owner": "Nadia Frost",
+      "Description": "Amount is zero or empty"
+    },
+    {
+      "id": "task_0026",
+      "Subject": "Fix deal data: Seasonal tune-up bundle, Cedar Court",
+      "What_Id": "D-1006",
+      "Due_Date": "2026-12-19",
+      "Priority": "Normal",
+      "Owner": "Jess Palmer",
+      "Description": "No next step recorded"
+    },
+    {
+      "id": "task_0027",
+      "Subject": "Fix deal data: Whitening promo, Reyes family",
+      "What_Id": "D-2005",
+      "Due_Date": "2026-12-19",
+      "Priority": "Normal",
+      "Owner": "Alicia Moreno",
+      "Description": "No next step recorded"
+    },
+    {
+      "id": "task_0028",
+      "Subject": "Ops review: Cost per lead +49.3%",
+      "Due_Date": "2026-12-17",
+      "Priority": "High",
+      "Owner": "Dana Whitfield",
+      "Description": "Latest 74.14 against 3-week baseline 49.65. Find the root cause and report back."
+    },
+    {
+      "id": "task_0029",
+      "Subject": "Ops review: Leads -32.0%",
+      "Due_Date": "2026-12-17",
+      "Priority": "High",
+      "Owner": "Dana Whitfield",
+      "Description": "Latest 29.0 against 3-week baseline 42.67. Find the root cause and report back."
+    },
+    {
+      "id": "task_0030",
+      "Subject": "Ops review: First response time (hours) +154.8%",
+      "Due_Date": "2026-12-17",
+      "Priority": "High",
+      "Owner": "Dr. Priya Nair",
+      "Description": "Latest 7.9 against 3-week baseline 3.1. Find the root cause and report back."
+    }
+  ],
+  "drafts": [
+    {
+      "id": "draft_0002",
+      "to": "facilities@brookline-plaza.example",
+      "subject": "Re: your request",
+      "business": "hvac",
+      "body": "Hi Priya,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC",
+      "sent": false
+    },
+    {
+      "id": "draft_0003",
+      "to": "chidi.okafor@mail.example",
+      "subject": "Re: your request",
+      "business": "dental",
+      "body": "Hi Chidi,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nBrightside Family Dental",
+      "sent": false
+    },
+    {
+      "id": "draft_0007",
+      "to": "facilities@brookline-plaza.example",
+      "subject": "Re: Quote request: 3 rooftop units",
+      "business": "hvac",
+      "body": "Hi,\n\nRegarding 'Quote request: 3 rooftop units': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC",
+      "sent": false
+    },
+    {
+      "id": "draft_0008",
+      "to": "ap@riverside-apts.example",
+      "subject": "Re: Invoice 8841 question",
+      "business": "hvac",
+      "body": "Hi,\n\nRegarding 'Invoice 8841 question': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nSummit Comfort HVAC",
+      "sent": false
+    },
+    {
+      "id": "draft_0009",
+      "to": "pat.nguyen@mail.example",
+      "subject": "Re: Terrible wait time and a billing error",
+      "business": "dental",
+      "body": "Hi,\n\nRegarding 'Terrible wait time and a billing error': Thank you for telling us, and I am sorry about this. I am looking into it personally today and will call or write back with a fix.\n\nBest,\nBrightside Family Dental",
+      "sent": false
+    },
+    {
+      "id": "draft_0010",
+      "to": "claims@carrier-example.example",
+      "subject": "Re: Insurance pre-auth needed for implant (Chen)",
+      "business": "dental",
+      "body": "Hi,\n\nRegarding 'Insurance pre-auth needed for implant (Chen)': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nBrightside Family Dental",
+      "sent": false
+    },
+    {
+      "id": "draft_0011",
+      "to": "helen.park@fernwood-ins.example",
+      "subject": "Re: Re: SOW redlines (Fernwood pilot)",
+      "business": "saas",
+      "body": "Hi,\n\nRegarding 'Re: SOW redlines (Fernwood pilot)': Thanks for the update. I have this on my desk today and will come back with a clear answer.\n\nBest,\nNorthwind Cloud Advisors",
+      "sent": false
+    },
+    {
+      "id": "draft_0012",
+      "to": "events@revops-summit.example",
+      "subject": "Re: Webinar speaker invitation, RevOps Summit",
+      "business": "saas",
+      "body": "Hi,\n\nRegarding 'Webinar speaker invitation, RevOps Summit': Thanks for thinking of us. I am reviewing the details and will reply shortly.\n\nBest,\nNorthwind Cloud Advisors",
+      "sent": false
+    },
+    {
+      "id": "draft_0013",
+      "to": "helen.park@fernwood-ins.example",
+      "subject": "Checking in on AI support-desk pilot, Fernwood Insurance",
+      "body": "Hi Helen,\n\nThank you for your note on 'Re: SOW redlines (Fernwood pilot)'. I have asked the team to reply in full today so AI support-desk pilot, Fernwood Insurance can keep moving.\n\nThanks,\nMarcus Lee",
+      "business": "saas",
+      "sent": false
+    },
+    {
+      "id": "draft_0015",
+      "to": "gloria.reyes@maple-office.example",
+      "subject": "Checking in on Rooftop unit replacement, Maple Street Office Park",
+      "body": "Hi Gloria,\n\nFollowing up on Rooftop unit replacement, Maple Street Office Park. Next step on our side: Send revised financing options. Would a short call this week help move it forward?\n\nThanks,\nTom Becker",
+      "business": "hvac",
+      "sent": false
+    },
+    {
+      "id": "draft_0017",
+      "to": "haynes@oakgrove-school.example",
+      "subject": "Checking in on Heat pump retrofit, Oak Grove School",
+      "body": "Hi Haynes,\n\nFollowing up on Heat pump retrofit, Oak Grove School. Next step on our side: Answer board questions on rebates. Would a short call this week help move it forward?\n\nThanks,\nJess Palmer",
+      "business": "hvac",
+      "sent": false
+    },
+    {
+      "id": "draft_0019",
+      "to": "beth.calloway@harbor-log.example",
+      "subject": "Checking in on Corporate dental plan, Harbor Logistics",
+      "body": "Hi Beth,\n\nFollowing up on Corporate dental plan, Harbor Logistics. Next step on our side: Review plan tiers with HR. Would a short call this week help move it forward?\n\nThanks,\nAlicia Moreno",
+      "business": "dental",
+      "sent": false
+    },
+    {
+      "id": "draft_0021",
+      "to": "greg.lund@tidewater-sw.example",
+      "subject": "Checking in on Onboarding redesign, Tidewater Software",
+      "body": "Hi Greg,\n\nFollowing up on Onboarding redesign, Tidewater Software. Next step on our side: Confirm kickoff date. Would a short call this week help move it forward?\n\nThanks,\nNadia Frost",
+      "business": "saas",
+      "sent": false
+    },
+    {
+      "id": "draft_0023",
+      "to": "wei.chen@mail.example",
+      "subject": "Checking in on Implant case, Chen",
+      "body": "Hi Wei,\n\nThank you for your note on 'Insurance pre-auth needed for implant (Chen)'. I have asked the team to reply in full today so Implant case, Chen can keep moving.\n\nThanks,\nDr. Priya Nair",
+      "business": "dental",
+      "sent": false
+    }
+  ],
+  "call_tasks": [
+    {
+      "id": "call_0005",
+      "customer": "carlos.mendoza@mail.example",
+      "business": "hvac",
+      "priority": "High",
+      "note": "Request R-904 (phone_transcript): Urgent, the heat is out at our house and my child is sick. Please send someone ASAP. Call now."
+    },
+    {
+      "id": "call_0006",
+      "customer": "mia.torres@mail.example",
+      "business": "hvac",
+      "priority": "High",
+      "note": "No heat since last night!! (11.3h old, window 4h). Call now."
+    }
+  ],
+  "doc_appends": [
+    {
+      "id": "docappend_0031",
+      "doc_id": "SAMPLE_DOC_ID",
+      "chars": 1796
+    }
+  ],
+  "deferred": [
+    {
+      "id": "deferred_0004",
+      "tool": "zoho.create_task",
+      "args": {
+        "Subject": "Clean up deal: RevOps audit, Lumen Health Tech",
+        "Due_Date": "2026-12-16",
+        "Priority": "Normal",
+        "Owner": "Nadia Frost",
+        "Description": "Please clean up the Lumen Health Tech deal: add a follow-up task, nothing has happened on it for a while.",
+        "What_Id": "D-3003"
+      },
+      "signal_id": "SIG-REQ-R-903",
+      "reason": "3 transient failures in a row: stop retrying and defer the action.",
+      "retry_via": "n8n retry queue or the next scheduled run"
+    }
+  ]
+}
