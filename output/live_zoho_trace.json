@@ -1,0 +1,912 @@
+{
+  "verification": {
+    "date": "2026-12-20",
+    "zoho_org": "Orion Wills Ops Demo (<zoho-org-id>)",
+    "api": "Zoho CRM API v6, https://www.zohoapis.com",
+    "oauth": "Self Client; refresh token exchanged for short-lived access tokens. No tokens, client id or secret are in this file.",
+    "scopes_granted": "ZohoCRM.modules.deals.ALL, accounts.ALL, contacts.ALL, tasks.ALL, settings.fields.READ",
+    "live": [
+      "OAuth refresh-token exchange",
+      "GET /crm/v6/settings/fields?module=Deals",
+      "GET /crm/v6/Deals, Accounts, Contacts",
+      "POST seed writes of fictional demo Accounts, Contacts and Deals (done by the seeding script, not by the pipeline)",
+      "POST /crm/v6/Deals validation probes",
+      "pipeline read of live Deals in run_demo.py --live --router rules",
+      "cleanup: deleted Zoho's 10 built-in (Sample) Deals, Contacts and Accounts (moved to Zoho recycle bin)",
+      "pipeline read of live Deals again after cleanup, run_demo.py --live --router rules"
+    ],
+    "sandboxed": [
+      "every write the pipeline itself planned (Zoho deals and tasks, Gmail drafts, call tasks, Docs appends) stayed in the in-memory sandbox and approval queue"
+    ],
+    "sample_fallbacks": [
+      "Google Sheets KPIs and Gmail inbox came from bundled synthetic samples because no Google credentials were set",
+      "ANTHROPIC_API_KEY was not set; routing, repair and narrative used the deterministic rules and templates"
+    ]
+  },
+  "business_unit_field": {
+    "api_name": "Business_Unit",
+    "field_label": "Business Unit",
+    "data_type": "picklist",
+    "custom_field": true,
+    "pick_list_values": [
+      "-None-",
+      "hvac",
+      "dental",
+      "saas"
+    ]
+  },
+  "seed": {
+    "idempotent": "Records are matched by name before create. A second run created 0 accounts, 0 contacts and 0 deals.",
+    "accounts_created": [
+      "Cedar Ridge Property Management (Demo)",
+      "Maple Street Bistro (Demo)",
+      "Holloway Residence (Demo)",
+      "Alvarez Family (Demo)",
+      "Nguyen Household (Demo)",
+      "Okafor Family (Demo)",
+      "Bluebird Logistics (Demo)",
+      "Pinecrest Analytics (Demo)",
+      "Redwood Staffing Group (Demo)"
+    ],
+    "contacts_created": [
+      "Laura Kim",
+      "Tom Alvarez",
+      "Grace Holloway",
+      "Maria Alvarez",
+      "Linh Nguyen",
+      "Chidi Okafor",
+      "Sam Patel",
+      "Erin Walsh",
+      "Jordan Blake"
+    ],
+    "deals_created": [
+      "Cedar Ridge - Rooftop unit replacement, 3 buildings",
+      "Maple Street Bistro - Walk-in cooler and kitchen exhaust service plan",
+      "Holloway Residence - Heat pump install",
+      "Alvarez Family - Invisalign treatment plan",
+      "Nguyen Household - Implant crown, tooth 19",
+      "Okafor Family - Full mouth restoration",
+      "Bluebird Logistics - Annual platform license, 40 seats",
+      "Pinecrest Analytics - Pilot to annual upgrade",
+      "Redwood Staffing Group - Onboarding automation add-on"
+    ],
+    "preexisting_zoho_sample_records": {
+      "accounts": 10,
+      "contacts": 10,
+      "deals": 10,
+      "note": "Zoho's built-in '(Sample)' records. They were present during the first live run and were deleted on 2026-12-20 at about 4:13 PM CT with Orion's approval (see cleanup_of_zoho_sample_records)."
+    }
+  },
+  "live_deals_read": {
+    "http_status": 200,
+    "total": 9,
+    "demo_deals": 9,
+    "zoho_sample_deals": 0,
+    "demo_deals_detail": [
+      {
+        "deal_name": "Cedar Ridge - Rooftop unit replacement, 3 buildings",
+        "business_unit": "hvac",
+        "stage": "Proposal/Price Quote",
+        "amount": 48500,
+        "next_step": "Send revised quote with 2-stage units by Friday",
+        "account": "Cedar Ridge Property Management (Demo)",
+        "contact": "Laura Kim"
+      },
+      {
+        "deal_name": "Maple Street Bistro - Walk-in cooler and kitchen exhaust service plan",
+        "business_unit": "hvac",
+        "stage": "Needs Analysis",
+        "amount": 6200,
+        "next_step": "Site visit to measure exhaust hood",
+        "account": "Maple Street Bistro (Demo)",
+        "contact": "Tom Alvarez"
+      },
+      {
+        "deal_name": "Holloway Residence - Heat pump install",
+        "business_unit": "hvac",
+        "stage": "Qualification",
+        "amount": null,
+        "next_step": "Call to confirm home size and current system",
+        "account": "Holloway Residence (Demo)",
+        "contact": "Grace Holloway"
+      },
+      {
+        "deal_name": "Alvarez Family - Invisalign treatment plan",
+        "business_unit": "dental",
+        "stage": "Value Proposition",
+        "amount": 5400,
+        "next_step": "Review treatment plan at consult follow-up",
+        "account": "Alvarez Family (Demo)",
+        "contact": "Maria Alvarez"
+      },
+      {
+        "deal_name": "Nguyen Household - Implant crown, tooth 19",
+        "business_unit": "dental",
+        "stage": "Proposal/Price Quote",
+        "amount": 3850,
+        "next_step": null,
+        "account": "Nguyen Household (Demo)",
+        "contact": "Linh Nguyen"
+      },
+      {
+        "deal_name": "Okafor Family - Full mouth restoration",
+        "business_unit": "dental",
+        "stage": "Needs Analysis",
+        "amount": null,
+        "next_step": null,
+        "account": "Okafor Family (Demo)",
+        "contact": "Chidi Okafor"
+      },
+      {
+        "deal_name": "Bluebird Logistics - Annual platform license, 40 seats",
+        "business_unit": "saas",
+        "stage": "Proposal/Price Quote",
+        "amount": 36000,
+        "next_step": "Procurement review call on Tuesday",
+        "account": "Bluebird Logistics (Demo)",
+        "contact": "Sam Patel"
+      },
+      {
+        "deal_name": "Pinecrest Analytics - Pilot to annual upgrade",
+        "business_unit": "saas",
+        "stage": "Negotiation/Review",
+        "amount": 18000,
+        "next_step": "Send security questionnaire answers",
+        "account": "Pinecrest Analytics (Demo)",
+        "contact": "Erin Walsh"
+      },
+      {
+        "deal_name": "Redwood Staffing Group - Onboarding automation add-on",
+        "business_unit": "saas",
+        "stage": "Qualification",
+        "amount": 9500,
+        "next_step": null,
+        "account": "Redwood Staffing Group (Demo)",
+        "contact": "Jordan Blake"
+      }
+    ],
+    "all_demo_deals_have_business_unit": true
+  },
+  "live_pipeline_run": {
+    "command": "python3 run_demo.py --live --router rules --out <dir>  (Zoho credentials loaded from <local-zoho-env-file>)",
+    "run_after_cleanup": true,
+    "mode": "live",
+    "router": "rules",
+    "as_of": "2026-12-20T16:14",
+    "sandbox_writes": true,
+    "sources": {
+      "google_workspace": {
+        "sheets_rows": 12,
+        "gmail_messages": 12,
+        "sheets_origin": "sample",
+        "gmail_origin": "sample"
+      },
+      "zoho_crm": {
+        "deals": 9,
+        "origin": "live"
+      }
+    },
+    "warnings": [
+      "Google Sheets credentials or KPI_SHEET_ID missing, using sample KPIs.",
+      "Gmail credentials or GMAIL_INBOXES missing, using sample inbox."
+    ],
+    "totals": {
+      "businesses": 3,
+      "open_pipeline": 127450.0,
+      "stalled_deals": 0,
+      "stalled_value": 0,
+      "sla_breaches": 10,
+      "sla_at_risk": 0,
+      "negative_kpi_flags": 6,
+      "positive_kpi_flags": 3,
+      "pending_approvals": 18
+    },
+    "open_pipeline_by_business": {
+      "hvac": 54700.0,
+      "dental": 9250.0,
+      "saas": 63500.0
+    },
+    "crm_audit_summary": {
+      "deals_audited": 9,
+      "deals_flagged": 4,
+      "stale": 0,
+      "missing_next_step": 3,
+      "missing_amount": 2,
+      "pipeline_at_risk": 0
+    },
+    "agent_run": {
+      "operational_signals": 21,
+      "steps": 24,
+      "tool_calls": 30,
+      "failures": 7,
+      "self_corrected_steps": 2,
+      "repairs": 3,
+      "retries": 6,
+      "fallbacks": 1,
+      "failed_steps": 0,
+      "success_rate": 95.8,
+      "health": "attention"
+    },
+    "runs_by_business": {
+      "hvac": {
+        "runs": 10,
+        "steps": 11,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "dental": {
+        "runs": 7,
+        "steps": 7,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "saas": {
+        "runs": 5,
+        "steps": 6,
+        "self_corrected": 0,
+        "fallbacks": 1,
+        "failed": 0
+      }
+    },
+    "deal_data_gap_signals": [
+      {
+        "signal_id": "SIG-GAP-7697701000000715003",
+        "business": "hvac",
+        "deal": "Holloway Residence - Heat pump install",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715005",
+        "business": "dental",
+        "deal": "Nguyen Household - Implant crown, tooth 19",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715006",
+        "business": "dental",
+        "deal": "Okafor Family - Full mouth restoration",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715009",
+        "business": "saas",
+        "deal": "Redwood Staffing Group - Onboarding automation add-on",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      }
+    ],
+    "intentional_gaps_caught": [
+      "Holloway Residence - Heat pump install",
+      "Nguyen Household - Implant crown, tooth 19",
+      "Okafor Family - Full mouth restoration",
+      "Redwood Staffing Group - Onboarding automation add-on"
+    ],
+    "staged_counts": {
+      "deals": 1,
+      "tasks": 7,
+      "drafts": 11,
+      "call_tasks": 3,
+      "doc_appends": 1,
+      "deferred": 1
+    }
+  },
+  "error_shape_probe": {
+    "endpoint": "POST /crm/v6/Deals",
+    "probes": {
+      "invalid_stage": {
+        "http_status": 201,
+        "request": {
+          "data": [
+            {
+              "Deal_Name": "PROBE invalid stage (accepted 201, deleted immediately)",
+              "Stage": "Totally Invalid Stage",
+              "Business_Unit": "hvac"
+            }
+          ]
+        },
+        "response": {
+          "data": [
+            {
+              "code": "SUCCESS",
+              "details": {
+                "Modified_Time": "2026-12-20T13:37:36-08:00",
+                "Modified_By": {
+                  "name": "<redacted-zoho-user>",
+                  "id": "7697701000000634001"
+                },
+                "Created_Time": "2026-12-20T13:37:36-08:00",
+                "id": "7697701000000716001",
+                "Created_By": {
+                  "name": "<redacted-zoho-user>",
+                  "id": "7697701000000634001"
+                },
+                "$approval_state": "approved"
+              },
+              "message": "record added",
+              "status": "success"
+            }
+          ]
+        }
+      },
+      "missing_deal_name": {
+        "http_status": 400,
+        "request": {
+          "data": [
+            {
+              "Stage": "Qualification",
+              "Business_Unit": "hvac"
+            }
+          ]
+        },
+        "response": {
+          "data": [
+            {
+              "code": "MANDATORY_NOT_FOUND",
+              "details": {
+                "api_name": "Deal_Name",
+                "json_path": "$.data[0].Deal_Name"
+              },
+              "message": "required field not found",
+              "status": "error"
+            }
+          ]
+        }
+      },
+      "bad_amount_type": {
+        "http_status": 400,
+        "request": {
+          "data": [
+            {
+              "Deal_Name": "PROBE bad amount (not created)",
+              "Stage": "Qualification",
+              "Amount": "not-a-number"
+            }
+          ]
+        },
+        "response": {
+          "data": [
+            {
+              "code": "INVALID_DATA",
+              "details": {
+                "expected_data_type": "currency",
+                "api_name": "Amount",
+                "json_path": "$.data[0].Amount"
+              },
+              "message": "invalid data",
+              "status": "error"
+            }
+          ]
+        }
+      },
+      "bad_closing_date": {
+        "http_status": 400,
+        "request": {
+          "data": [
+            {
+              "Deal_Name": "PROBE bad date (not created)",
+              "Stage": "Qualification",
+              "Closing_Date": "next tuesday"
+            }
+          ]
+        },
+        "response": {
+          "data": [
+            {
+              "code": "INVALID_DATA",
+              "details": {
+                "expected_data_type": "date",
+                "api_name": "Closing_Date",
+                "json_path": "$.data[0].Closing_Date"
+              },
+              "message": "invalid data",
+              "status": "error"
+            }
+          ]
+        }
+      },
+      "invalid_business_unit": {
+        "http_status": 201,
+        "request": {
+          "data": [
+            {
+              "Deal_Name": "PROBE bad bu (accepted 201, deleted immediately)",
+              "Stage": "Qualification",
+              "Business_Unit": "plumbing"
+            }
+          ]
+        },
+        "response": {
+          "data": [
+            {
+              "code": "SUCCESS",
+              "details": {
+                "Modified_Time": "2026-12-20T13:37:39-08:00",
+                "Modified_By": {
+                  "name": "<redacted-zoho-user>",
+                  "id": "7697701000000634001"
+                },
+                "Created_Time": "2026-12-20T13:37:39-08:00",
+                "id": "7697701000000718001",
+                "Created_By": {
+                  "name": "<redacted-zoho-user>",
+                  "id": "7697701000000634001"
+                },
+                "$approval_state": "approved"
+              },
+              "message": "record added",
+              "status": "success"
+            }
+          ]
+        }
+      },
+      "empty_data": {
+        "http_status": 400,
+        "request": {
+          "data": []
+        },
+        "response": {
+          "code": "INVALID_DATA",
+          "details": {
+            "api_name": "data",
+            "json_path": "$.data"
+          },
+          "message": "invalid data",
+          "status": "error"
+        }
+      }
+    },
+    "comparison_real_vs_sandbox_after_alignment": {
+      "missing_deal_name": {
+        "real_zoho": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "MANDATORY_NOT_FOUND",
+                "details": {
+                  "api_name": "Deal_Name",
+                  "json_path": "$.data[0].Deal_Name"
+                },
+                "message": "required field not found",
+                "status": "error"
+              }
+            ]
+          }
+        },
+        "sandbox": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "MANDATORY_NOT_FOUND",
+                "details": {
+                  "api_name": "Deal_Name",
+                  "json_path": "$.data[0].Deal_Name"
+                },
+                "message": "required field not found",
+                "status": "error"
+              }
+            ]
+          }
+        }
+      },
+      "bad_amount_type": {
+        "real_zoho": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "expected_data_type": "currency",
+                  "api_name": "Amount",
+                  "json_path": "$.data[0].Amount"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        },
+        "sandbox": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "api_name": "Amount",
+                  "expected_data_type": "currency",
+                  "received": "not-a-number",
+                  "json_path": "$.data[0].Amount"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        }
+      },
+      "bad_closing_date": {
+        "real_zoho": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "expected_data_type": "date",
+                  "api_name": "Closing_Date",
+                  "json_path": "$.data[0].Closing_Date"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        },
+        "sandbox": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "api_name": "Closing_Date",
+                  "expected_data_type": "date",
+                  "received": "next tuesday",
+                  "json_path": "$.data[0].Closing_Date"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        }
+      },
+      "invalid_stage": {
+        "real_zoho": {
+          "http_status": 201,
+          "response": {
+            "data": [
+              {
+                "code": "SUCCESS",
+                "details": {
+                  "Modified_Time": "2026-12-20T13:37:36-08:00",
+                  "Modified_By": {
+                    "name": "<redacted-zoho-user>",
+                    "id": "7697701000000634001"
+                  },
+                  "Created_Time": "2026-12-20T13:37:36-08:00",
+                  "id": "7697701000000716001",
+                  "Created_By": {
+                    "name": "<redacted-zoho-user>",
+                    "id": "7697701000000634001"
+                  },
+                  "$approval_state": "approved"
+                },
+                "message": "record added",
+                "status": "success"
+              }
+            ]
+          }
+        },
+        "sandbox": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "api_name": "Stage",
+                  "expected_data_type": "picklist",
+                  "received": "Totally Invalid Stage",
+                  "allowed_values": [
+                    "Qualification",
+                    "Needs Analysis",
+                    "Proposal Sent",
+                    "Negotiation",
+                    "Closed Won",
+                    "Closed Lost"
+                  ],
+                  "json_path": "$.data[0].Stage"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        }
+      },
+      "invalid_business_unit": {
+        "real_zoho": {
+          "http_status": 201,
+          "response": {
+            "data": [
+              {
+                "code": "SUCCESS",
+                "details": {
+                  "Modified_Time": "2026-12-20T13:37:39-08:00",
+                  "Modified_By": {
+                    "name": "<redacted-zoho-user>",
+                    "id": "7697701000000634001"
+                  },
+                  "Created_Time": "2026-12-20T13:37:39-08:00",
+                  "id": "7697701000000718001",
+                  "Created_By": {
+                    "name": "<redacted-zoho-user>",
+                    "id": "7697701000000634001"
+                  },
+                  "$approval_state": "approved"
+                },
+                "message": "record added",
+                "status": "success"
+              }
+            ]
+          }
+        },
+        "sandbox": {
+          "http_status": 400,
+          "response": {
+            "data": [
+              {
+                "code": "INVALID_DATA",
+                "details": {
+                  "api_name": "Business_Unit",
+                  "expected_data_type": "picklist",
+                  "received": "plumbing",
+                  "allowed_values": [
+                    "dental",
+                    "hvac",
+                    "saas"
+                  ],
+                  "json_path": "$.data[0].Business_Unit"
+                },
+                "message": "invalid data",
+                "status": "error"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "findings": [
+      "Record-level errors come back as HTTP 400 with body {\"data\": [{code, details, message, status: \"error\"}]}. A request-level error (empty data array) comes back as a flat {code, details, message, status} object.",
+      "MANDATORY_NOT_FOUND for a missing Deal_Name: after alignment the sandbox zoho_response() matches the real body exactly.",
+      "INVALID_DATA for a non-numeric Amount and a non-date Closing_Date: code, message, status, details.api_name, details.expected_data_type and details.json_path match. The sandbox also adds details.received, which real Zoho does not return.",
+      "Real Zoho Amount errors say expected_data_type 'currency'; the sandbox used to say 'double'. Aligned to 'currency', and the rule-based amount repair now accepts 'currency'.",
+      "Real Zoho messages are 'required field not found' and 'invalid data'; the sandbox used to append the field name. Aligned.",
+      "Picklists are NOT validated by this org's API: Stage 'Totally Invalid Stage' and Business_Unit 'plumbing' were both accepted with HTTP 201 and stored as given. The two probe records were deleted right after. The sandbox rejects unknown picklist values with INVALID_DATA, so it is stricter than real Zoho here.",
+      "The sandbox Stage list (Qualification, Needs Analysis, Proposal Sent, Negotiation, Closed Won, Closed Lost) differs from this org's real stages (Qualification, Needs Analysis, Value Proposition, Id. Decision Makers, Proposal/Price Quote, Negotiation/Review, Closed Won, Closed Lost, Closed Lost to Competition). Left unchanged because demo repairs and tests rely on it."
+    ]
+  },
+  "cleanup_of_zoho_sample_records": {
+    "date": "2026-12-20",
+    "approved_by": "Orion",
+    "deleted_at": "about 4:13 PM CT",
+    "deleted": {
+      "deals": 10,
+      "contacts": 10,
+      "accounts": 10
+    },
+    "selection": "Deals whose linked Account name ends in '(Sample)' and whose Business_Unit is empty; Contacts whose Last_Name and linked Account end in '(Sample)'; Accounts whose name ends in '(Sample)'. No '(Demo)' record was selected.",
+    "where_deleted_records_go": "Zoho recycle bin (recoverable there), not permanently deleted.",
+    "remaining_after_cleanup": {
+      "Deals": 9,
+      "Contacts": 9,
+      "Accounts": 9
+    },
+    "unassigned_deals_remaining": 0
+  },
+  "live_pipeline_run_before_cleanup": {
+    "command": "python3 run_demo.py --live --router rules --out <dir>  (Zoho credentials loaded from <local-zoho-env-file>)",
+    "mode": "live",
+    "router": "rules",
+    "as_of": "2026-12-20T15:37",
+    "sandbox_writes": true,
+    "sources": {
+      "google_workspace": {
+        "sheets_rows": 12,
+        "gmail_messages": 12,
+        "sheets_origin": "sample",
+        "gmail_origin": "sample"
+      },
+      "zoho_crm": {
+        "deals": 19,
+        "origin": "live"
+      }
+    },
+    "warnings": [
+      "Google Sheets credentials or KPI_SHEET_ID missing, using sample KPIs.",
+      "Gmail credentials or GMAIL_INBOXES missing, using sample inbox."
+    ],
+    "totals": {
+      "businesses": 3,
+      "open_pipeline": 127450.0,
+      "stalled_deals": 0,
+      "stalled_value": 0,
+      "sla_breaches": 10,
+      "sla_at_risk": 0,
+      "negative_kpi_flags": 6,
+      "positive_kpi_flags": 3,
+      "pending_approvals": 18
+    },
+    "open_pipeline_by_business": {
+      "hvac": 54700.0,
+      "dental": 9250.0,
+      "saas": 63500.0
+    },
+    "crm_audit_summary": {
+      "deals_audited": 17,
+      "deals_flagged": 12,
+      "stale": 0,
+      "missing_next_step": 11,
+      "missing_amount": 2,
+      "pipeline_at_risk": 0
+    },
+    "agent_run": {
+      "operational_signals": 29,
+      "steps": 32,
+      "tool_calls": 38,
+      "failures": 7,
+      "self_corrected_steps": 2,
+      "repairs": 3,
+      "retries": 6,
+      "fallbacks": 1,
+      "failed_steps": 0,
+      "success_rate": 96.9,
+      "health": "attention"
+    },
+    "runs_by_business": {
+      "hvac": {
+        "runs": 10,
+        "steps": 11,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "dental": {
+        "runs": 7,
+        "steps": 7,
+        "self_corrected": 1,
+        "fallbacks": 0,
+        "failed": 0
+      },
+      "saas": {
+        "runs": 5,
+        "steps": 6,
+        "self_corrected": 0,
+        "fallbacks": 1,
+        "failed": 0
+      },
+      "unassigned": {
+        "runs": 8,
+        "steps": 8,
+        "self_corrected": 0,
+        "fallbacks": 0,
+        "failed": 0
+      }
+    },
+    "deal_data_gap_signals": [
+      {
+        "signal_id": "SIG-GAP-7697701000000708503",
+        "business": "unassigned",
+        "deal": "Benton",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708504",
+        "business": "unassigned",
+        "deal": "Chanay",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708505",
+        "business": "unassigned",
+        "deal": "Chemel",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708506",
+        "business": "unassigned",
+        "deal": "Feltz Printing Service",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708507",
+        "business": "unassigned",
+        "deal": "Printing Dimensions",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708508",
+        "business": "unassigned",
+        "deal": "Chapman",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708511",
+        "business": "unassigned",
+        "deal": "Truhlar And Truhlar Attys",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000708512",
+        "business": "unassigned",
+        "deal": "King",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715003",
+        "business": "hvac",
+        "deal": "Holloway Residence - Heat pump install",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715005",
+        "business": "dental",
+        "deal": "Nguyen Household - Implant crown, tooth 19",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715006",
+        "business": "dental",
+        "deal": "Okafor Family - Full mouth restoration",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      },
+      {
+        "signal_id": "SIG-GAP-7697701000000715009",
+        "business": "saas",
+        "deal": "Redwood Staffing Group - Onboarding automation add-on",
+        "status": "succeeded",
+        "skill": "crm_hygiene",
+        "workflow": "deal_data_fix"
+      }
+    ],
+    "intentional_gaps_caught": [
+      "Holloway Residence - Heat pump install",
+      "Nguyen Household - Implant crown, tooth 19",
+      "Okafor Family - Full mouth restoration",
+      "Redwood Staffing Group - Onboarding automation add-on"
+    ],
+    "staged_counts": {
+      "deals": 1,
+      "tasks": 15,
+      "drafts": 11,
+      "call_tasks": 3,
+      "doc_appends": 1,
+      "deferred": 1
+    }
+  }
+}

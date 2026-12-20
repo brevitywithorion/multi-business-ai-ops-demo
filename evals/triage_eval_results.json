@@ -1,0 +1,108 @@
+{
+  "router": "rules (demo mode)",
+  "overall": {
+    "cases": 30,
+    "exact": 28,
+    "exact_accuracy": 93.3,
+    "skill_accuracy": 96.7,
+    "workflow_accuracy": 93.3,
+    "priority_accuracy": 96.7,
+    "actions_accuracy": 93.3
+  },
+  "by_category": {
+    "deal_data_gap": {
+      "cases": 3,
+      "exact": 3,
+      "exact_accuracy": 100.0,
+      "skill_accuracy": 100.0,
+      "workflow_accuracy": 100.0,
+      "priority_accuracy": 100.0,
+      "actions_accuracy": 100.0
+    },
+    "inbox_message": {
+      "cases": 7,
+      "exact": 7,
+      "exact_accuracy": 100.0,
+      "skill_accuracy": 100.0,
+      "workflow_accuracy": 100.0,
+      "priority_accuracy": 100.0,
+      "actions_accuracy": 100.0
+    },
+    "incoming_request": {
+      "cases": 12,
+      "exact": 10,
+      "exact_accuracy": 83.3,
+      "skill_accuracy": 91.7,
+      "workflow_accuracy": 83.3,
+      "priority_accuracy": 91.7,
+      "actions_accuracy": 83.3
+    },
+    "kpi_anomaly": {
+      "cases": 3,
+      "exact": 3,
+      "exact_accuracy": 100.0,
+      "skill_accuracy": 100.0,
+      "workflow_accuracy": 100.0,
+      "priority_accuracy": 100.0,
+      "actions_accuracy": 100.0
+    },
+    "schedule_tick": {
+      "cases": 1,
+      "exact": 1,
+      "exact_accuracy": 100.0,
+      "skill_accuracy": 100.0,
+      "workflow_accuracy": 100.0,
+      "priority_accuracy": 100.0,
+      "actions_accuracy": 100.0
+    },
+    "stalled_deal": {
+      "cases": 4,
+      "exact": 4,
+      "exact_accuracy": 100.0,
+      "skill_accuracy": 100.0,
+      "workflow_accuracy": 100.0,
+      "priority_accuracy": 100.0,
+      "actions_accuracy": 100.0
+    }
+  },
+  "misses": [
+    {
+      "id": "E-28",
+      "expected": {
+        "skill": "ops_triage",
+        "workflow": "urgent_escalation",
+        "priority": "high",
+        "actions": [
+          "ops.call_task"
+        ]
+      },
+      "actual": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "priority": "medium",
+        "actions": [
+          "gmail.create_draft"
+        ]
+      }
+    },
+    {
+      "id": "E-29",
+      "expected": {
+        "skill": "ops_triage",
+        "workflow": "reply_draft",
+        "priority": "medium",
+        "actions": [
+          "gmail.create_draft"
+        ]
+      },
+      "actual": {
+        "skill": "crm_hygiene",
+        "workflow": "deal_cleanup_request",
+        "priority": "medium",
+        "actions": [
+          "zoho.create_task"
+        ]
+      }
+    }
+  ]
+}

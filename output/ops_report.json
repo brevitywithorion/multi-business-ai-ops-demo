@@ -894,6 +894,14 @@
       "skill_md_exists": true
     }
   ],
+  "retry_queue": {
+    "persisted": true,
+    "path": "retry_queue.json",
+    "carried_over": 0,
+    "resolved_since_last_run": 0,
+    "deferred_this_run": 1,
+    "pending": 1
+  },
   "agent_run": {
     "operational_signals": 23,
     "skill_runs_total": 24,
@@ -949,7 +957,10 @@
         "fallbacks": 1,
         "failed": 0
       }
-    }
+    },
+    "duplicate_writes_prevented": 0,
+    "fuzzy_repairs_awaiting_signoff": 0,
+    "retry_queue_pending": 1
   },
   "staged_counts": {
     "deals": 1,

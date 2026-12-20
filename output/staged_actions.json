@@ -9,7 +9,9 @@
       "Business_Unit": "hvac",
       "Account_Name": "Brookline Plaza",
       "Contact_Name": "Priya Anand",
-      "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000."
+      "Description": "We manage a small plaza and need quotes to replace three rooftop units before spring. Budget is around $18,000.",
+      "idempotency_key": "idem_97f7147aba880614",
+      "signal_id": "SIG-REQ-R-901"
     }
   ],
   "tasks": [
@@ -20,7 +22,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "High",
       "Owner": "Marcus Lee",
-      "Description": "Stale deal: 21 days without activity"
+      "Description": "Stale deal: 21 days without activity",
+      "idempotency_key": "idem_4c03fd3a9cc3ba41",
+      "signal_id": "SIG-DEAL-D-3002"
     },
     {
       "id": "task_0016",
@@ -29,7 +33,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "High",
       "Owner": "Tom Becker",
-      "Description": "Stale deal: 17 days without activity"
+      "Description": "Stale deal: 17 days without activity",
+      "idempotency_key": "idem_42a5bc2fd23a2f22",
+      "signal_id": "SIG-DEAL-D-1001"
     },
     {
       "id": "task_0018",
@@ -38,7 +44,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "Normal",
       "Owner": "Jess Palmer",
-      "Description": "Stale deal: 13 days without activity"
+      "Description": "Stale deal: 13 days without activity",
+      "idempotency_key": "idem_e93d2fcbab2c6582",
+      "signal_id": "SIG-DEAL-D-1004"
     },
     {
       "id": "task_0020",
@@ -47,7 +55,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "Normal",
       "Owner": "Alicia Moreno",
-      "Description": "Stale deal: 13 days without activity"
+      "Description": "Stale deal: 13 days without activity",
+      "idempotency_key": "idem_e6401302df6ab28c",
+      "signal_id": "SIG-DEAL-D-2001"
     },
     {
       "id": "task_0022",
@@ -56,7 +66,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "Normal",
       "Owner": "Nadia Frost",
-      "Description": "Stale deal: 12 days without activity"
+      "Description": "Stale deal: 12 days without activity",
+      "idempotency_key": "idem_9d00d7e7f4da64b2",
+      "signal_id": "SIG-DEAL-D-3004"
     },
     {
       "id": "task_0024",
@@ -65,7 +77,9 @@
       "Due_Date": "2026-12-16",
       "Priority": "Normal",
       "Owner": "Dr. Priya Nair",
-      "Description": "Stale deal: 11 days without activity"
+      "Description": "Stale deal: 11 days without activity",
+      "idempotency_key": "idem_f4334f8252264563",
+      "signal_id": "SIG-DEAL-D-2003"
     },
     {
       "id": "task_0025",
@@ -74,7 +88,9 @@
       "Due_Date": "2026-12-19",
       "Priority": "Normal",
       "Owner": "Nadia Frost",
-      "Description": "Amount is zero or empty"
+      "Description": "Amount is zero or empty",
+      "idempotency_key": "idem_0ad41fe1c0874226",
+      "signal_id": "SIG-GAP-D-3005"
     },
     {
       "id": "task_0026",
@@ -83,7 +99,9 @@
       "Due_Date": "2026-12-19",
       "Priority": "Normal",
       "Owner": "Jess Palmer",
-      "Description": "No next step recorded"
+      "Description": "No next step recorded",
+      "idempotency_key": "idem_373226f233e7d400",
+      "signal_id": "SIG-GAP-D-1006"
     },
     {
       "id": "task_0027",
@@ -92,7 +110,9 @@
       "Due_Date": "2026-12-19",
       "Priority": "Normal",
       "Owner": "Alicia Moreno",
-      "Description": "No next step recorded"
+      "Description": "No next step recorded",
+      "idempotency_key": "idem_738bb90c9d7a4866",
+      "signal_id": "SIG-GAP-D-2005"
     },
     {
       "id": "task_0028",
@@ -100,7 +120,9 @@
       "Due_Date": "2026-12-17",
       "Priority": "High",
       "Owner": "Dana Whitfield",
-      "Description": "Latest 74.14 against 3-week baseline 49.65. Find the root cause and report back."
+      "Description": "Latest 74.14 against 3-week baseline 49.65. Find the root cause and report back.",
+      "idempotency_key": "idem_b1c809784b84cb01",
+      "signal_id": "SIG-KPI-hvac-cost_per_lead"
     },
     {
       "id": "task_0029",
@@ -108,7 +130,9 @@
       "Due_Date": "2026-12-17",
       "Priority": "High",
       "Owner": "Dana Whitfield",
-      "Description": "Latest 29.0 against 3-week baseline 42.67. Find the root cause and report back."
+      "Description": "Latest 29.0 against 3-week baseline 42.67. Find the root cause and report back.",
+      "idempotency_key": "idem_ffe93e1ec67f2f1d",
+      "signal_id": "SIG-KPI-hvac-leads"
     },
     {
       "id": "task_0030",
@@ -116,7 +140,9 @@
       "Due_Date": "2026-12-17",
       "Priority": "High",
       "Owner": "Dr. Priya Nair",
-      "Description": "Latest 7.9 against 3-week baseline 3.1. Find the root cause and report back."
+      "Description": "Latest 7.9 against 3-week baseline 3.1. Find the root cause and report back.",
+      "idempotency_key": "idem_dfa29a7e8ab138b9",
+      "signal_id": "SIG-KPI-dental-first_response_hours"
     }
   ],
   "drafts": [
@@ -126,7 +152,9 @@
       "subject": "Re: your request",
       "business": "hvac",
       "body": "Hi Priya,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_c6fe18e349532c43",
+      "signal_id": "SIG-REQ-R-901"
     },
     {
       "id": "draft_0003",
@@ -134,7 +162,9 @@
       "subject": "Re: your request",
       "business": "dental",
       "body": "Hi Chidi,\n\nRegarding 'your request': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nBrightside Family Dental",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_c62504d7ceea43ff",
+      "signal_id": "SIG-REQ-R-902"
     },
     {
       "id": "draft_0007",
@@ -142,7 +172,9 @@
       "subject": "Re: Quote request: 3 rooftop units",
       "business": "hvac",
       "body": "Hi,\n\nRegarding 'Quote request: 3 rooftop units': Thanks for getting in touch. We would be glad to help, and I have a few times to offer for a short call.\n\nBest,\nSummit Comfort HVAC",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_e4564355ae2488b2",
+      "signal_id": "SIG-MSG-M-102"
     },
     {
       "id": "draft_0008",
@@ -150,7 +182,9 @@
       "subject": "Re: Invoice 8841 question",
       "business": "hvac",
       "body": "Hi,\n\nRegarding 'Invoice 8841 question': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nSummit Comfort HVAC",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_7584c56da120eafb",
+      "signal_id": "SIG-MSG-M-103"
     },
     {
       "id": "draft_0009",
@@ -158,7 +192,9 @@
       "subject": "Re: Terrible wait time and a billing error",
       "business": "dental",
       "body": "Hi,\n\nRegarding 'Terrible wait time and a billing error': Thank you for telling us, and I am sorry about this. I am looking into it personally today and will call or write back with a fix.\n\nBest,\nBrightside Family Dental",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_464f01bdf0b43013",
+      "signal_id": "SIG-MSG-M-201"
     },
     {
       "id": "draft_0010",
@@ -166,7 +202,9 @@
       "subject": "Re: Insurance pre-auth needed for implant (Chen)",
       "business": "dental",
       "body": "Hi,\n\nRegarding 'Insurance pre-auth needed for implant (Chen)': Thanks for the note. I am checking the details today and will confirm in writing as soon as I have them.\n\nBest,\nBrightside Family Dental",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_b02e417c3777446a",
+      "signal_id": "SIG-MSG-M-203"
     },
     {
       "id": "draft_0011",
@@ -174,7 +212,9 @@
       "subject": "Re: Re: SOW redlines (Fernwood pilot)",
       "business": "saas",
       "body": "Hi,\n\nRegarding 'Re: SOW redlines (Fernwood pilot)': Thanks for the update. I have this on my desk today and will come back with a clear answer.\n\nBest,\nNorthwind Cloud Advisors",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_f7621bc2f8a8db46",
+      "signal_id": "SIG-MSG-M-301"
     },
     {
       "id": "draft_0012",
@@ -182,7 +222,9 @@
       "subject": "Re: Webinar speaker invitation, RevOps Summit",
       "business": "saas",
       "body": "Hi,\n\nRegarding 'Webinar speaker invitation, RevOps Summit': Thanks for thinking of us. I am reviewing the details and will reply shortly.\n\nBest,\nNorthwind Cloud Advisors",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_7e6be8b45acb1985",
+      "signal_id": "SIG-MSG-M-302"
     },
     {
       "id": "draft_0013",
@@ -190,7 +232,9 @@
       "subject": "Checking in on AI support-desk pilot, Fernwood Insurance",
       "body": "Hi Helen,\n\nThank you for your note on 'Re: SOW redlines (Fernwood pilot)'. I have asked the team to reply in full today so AI support-desk pilot, Fernwood Insurance can keep moving.\n\nThanks,\nMarcus Lee",
       "business": "saas",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_3437e71dc8d73825",
+      "signal_id": "SIG-DEAL-D-3002"
     },
     {
       "id": "draft_0015",
@@ -198,7 +242,9 @@
       "subject": "Checking in on Rooftop unit replacement, Maple Street Office Park",
       "body": "Hi Gloria,\n\nFollowing up on Rooftop unit replacement, Maple Street Office Park. Next step on our side: Send revised financing options. Would a short call this week help move it forward?\n\nThanks,\nTom Becker",
       "business": "hvac",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_64ba29d4627c26b7",
+      "signal_id": "SIG-DEAL-D-1001"
     },
     {
       "id": "draft_0017",
@@ -206,7 +252,9 @@
       "subject": "Checking in on Heat pump retrofit, Oak Grove School",
       "body": "Hi Haynes,\n\nFollowing up on Heat pump retrofit, Oak Grove School. Next step on our side: Answer board questions on rebates. Would a short call this week help move it forward?\n\nThanks,\nJess Palmer",
       "business": "hvac",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_6026899af37a54dc",
+      "signal_id": "SIG-DEAL-D-1004"
     },
     {
       "id": "draft_0019",
@@ -214,7 +262,9 @@
       "subject": "Checking in on Corporate dental plan, Harbor Logistics",
       "body": "Hi Beth,\n\nFollowing up on Corporate dental plan, Harbor Logistics. Next step on our side: Review plan tiers with HR. Would a short call this week help move it forward?\n\nThanks,\nAlicia Moreno",
       "business": "dental",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_b90ad2582c7a2b6f",
+      "signal_id": "SIG-DEAL-D-2001"
     },
     {
       "id": "draft_0021",
@@ -222,7 +272,9 @@
       "subject": "Checking in on Onboarding redesign, Tidewater Software",
       "body": "Hi Greg,\n\nFollowing up on Onboarding redesign, Tidewater Software. Next step on our side: Confirm kickoff date. Would a short call this week help move it forward?\n\nThanks,\nNadia Frost",
       "business": "saas",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_7e7f52ff8b9bc114",
+      "signal_id": "SIG-DEAL-D-3004"
     },
     {
       "id": "draft_0023",
@@ -230,7 +282,9 @@
       "subject": "Checking in on Implant case, Chen",
       "body": "Hi Wei,\n\nThank you for your note on 'Insurance pre-auth needed for implant (Chen)'. I have asked the team to reply in full today so Implant case, Chen can keep moving.\n\nThanks,\nDr. Priya Nair",
       "business": "dental",
-      "sent": false
+      "sent": false,
+      "idempotency_key": "idem_1a433be626bf48f0",
+      "signal_id": "SIG-DEAL-D-2003"
     }
   ],
   "call_tasks": [
@@ -239,21 +293,27 @@
       "customer": "carlos.mendoza@mail.example",
       "business": "hvac",
       "priority": "High",
-      "note": "Request R-904 (phone_transcript): Urgent, the heat is out at our house and my child is sick. Please send someone ASAP. Call now."
+      "note": "Request R-904 (phone_transcript): Urgent, the heat is out at our house and my child is sick. Please send someone ASAP. Call now.",
+      "idempotency_key": "idem_6614ac0401ba9a71",
+      "signal_id": "SIG-REQ-R-904"
     },
     {
       "id": "call_0006",
       "customer": "mia.torres@mail.example",
       "business": "hvac",
       "priority": "High",
-      "note": "No heat since last night!! (11.3h old, window 4h). Call now."
+      "note": "No heat since last night!! (11.3h old, window 4h). Call now.",
+      "idempotency_key": "idem_813e0518280a5538",
+      "signal_id": "SIG-MSG-M-101"
     }
   ],
   "doc_appends": [
     {
       "id": "docappend_0031",
       "doc_id": "SAMPLE_DOC_ID",
-      "chars": 1796
+      "chars": 1796,
+      "idempotency_key": "idem_ccf4a6ec0bb542b5",
+      "signal_id": "SIG-SCHEDULE-weekly"
     }
   ],
   "deferred": [

@@ -5,7 +5,16 @@
     "router": "rules",
     "sandbox": true,
     "synthetic_data": true,
-    "note": "All writes are staged in a sandbox. Nothing is sent. A person approves every outbound action."
+    "note": "All writes are staged in a sandbox. Nothing is sent. A person approves every outbound action.",
+    "untrusted_input": "Inbound emails, CRM notes and requests are treated as data, never as instructions.",
+    "retry_queue": {
+      "persisted": true,
+      "path": "retry_queue.json",
+      "carried_over": 0,
+      "resolved_since_last_run": 0,
+      "deferred_this_run": 1,
+      "pending": 1
+    }
   },
   "summary": {
     "operational_signals": 23,
@@ -62,7 +71,10 @@
         "fallbacks": 1,
         "failed": 0
       }
-    }
+    },
+    "duplicate_writes_prevented": 0,
+    "fuzzy_repairs_awaiting_signoff": 0,
+    "retry_queue_pending": 1
   },
   "skills": [
     {
@@ -142,7 +154,7 @@
               "outcome": "error",
               "error": {
                 "code": "INVALID_DATA",
-                "message": "invalid data: Stage must be picklist",
+                "message": "invalid data",
                 "status": 400,
                 "details": {
                   "api_name": "Stage",
@@ -170,7 +182,9 @@
                     "field": "Stage",
                     "from": "Qualified",
                     "to": "Qualification",
-                    "rule": "picklist_alias"
+                    "rule": "picklist_alias",
+                    "match": "exact",
+                    "requires_signoff": false
                   }
                 ],
                 "by": "rules"
@@ -191,11 +205,11 @@
               "outcome": "error",
               "error": {
                 "code": "INVALID_DATA",
-                "message": "invalid data: Amount must be double",
+                "message": "invalid data",
                 "status": 400,
                 "details": {
                   "api_name": "Amount",
-                  "expected_data_type": "double",
+                  "expected_data_type": "currency",
                   "received": "$18,000"
                 },
                 "retry_after": null
@@ -203,7 +217,7 @@
               "diagnosis": {
                 "class": "validation",
                 "strategy": "repair_payload",
-                "reason": "Field Amount was rejected (expected double, got '$18,000')."
+                "reason": "Field Amount was rejected (expected currency, got '$18,000')."
               },
               "repair": {
                 "changes": [
@@ -232,7 +246,7 @@
               "outcome": "error",
               "error": {
                 "code": "INVALID_DATA",
-                "message": "invalid data: Closing_Date must be date",
+                "message": "invalid data",
                 "status": 400,
                 "details": {
                   "api_name": "Closing_Date",
@@ -273,13 +287,15 @@
               "outcome": "ok",
               "result": {
                 "id": "deal_0001",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_97f7147aba880614"
               }
             }
           ],
           "result": {
             "id": "deal_0001",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_97f7147aba880614"
           },
           "final_args": {
             "Deal_Name": "Brookline Plaza: new inquiry",
@@ -308,14 +324,16 @@
               "result": {
                 "id": "draft_0002",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_c6fe18e349532c43"
               }
             }
           ],
           "result": {
             "id": "draft_0002",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_c6fe18e349532c43"
           },
           "final_args": {
             "to": "facilities@brookline-plaza.example",
@@ -360,7 +378,7 @@
               },
               "outcome": "error",
               "error": {
-                "code": "RATE_LIMIT_EXCEEDED",
+                "code": "TOO_MANY_REQUESTS",
                 "message": "Too many requests. Retry after 30 seconds.",
                 "status": 429,
                 "details": {},
@@ -385,14 +403,16 @@
               "result": {
                 "id": "draft_0003",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_c62504d7ceea43ff"
               }
             }
           ],
           "result": {
             "id": "draft_0003",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_c62504d7ceea43ff"
           },
           "final_args": {
             "to": "chidi.okafor@mail.example",
@@ -552,13 +572,15 @@
               "outcome": "ok",
               "result": {
                 "id": "call_0005",
-                "status": "call_task_created"
+                "status": "call_task_created",
+                "idempotency_key": "idem_6614ac0401ba9a71"
               }
             }
           ],
           "result": {
             "id": "call_0005",
-            "status": "call_task_created"
+            "status": "call_task_created",
+            "idempotency_key": "idem_6614ac0401ba9a71"
           },
           "final_args": {
             "customer": "carlos.mendoza@mail.example",
@@ -604,13 +626,15 @@
               "outcome": "ok",
               "result": {
                 "id": "call_0006",
-                "status": "call_task_created"
+                "status": "call_task_created",
+                "idempotency_key": "idem_813e0518280a5538"
               }
             }
           ],
           "result": {
             "id": "call_0006",
-            "status": "call_task_created"
+            "status": "call_task_created",
+            "idempotency_key": "idem_813e0518280a5538"
           },
           "final_args": {
             "customer": "mia.torres@mail.example",
@@ -657,14 +681,16 @@
               "result": {
                 "id": "draft_0007",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_e4564355ae2488b2"
               }
             }
           ],
           "result": {
             "id": "draft_0007",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_e4564355ae2488b2"
           },
           "final_args": {
             "to": "facilities@brookline-plaza.example",
@@ -711,14 +737,16 @@
               "result": {
                 "id": "draft_0008",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_7584c56da120eafb"
               }
             }
           ],
           "result": {
             "id": "draft_0008",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_7584c56da120eafb"
           },
           "final_args": {
             "to": "ap@riverside-apts.example",
@@ -765,14 +793,16 @@
               "result": {
                 "id": "draft_0009",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_464f01bdf0b43013"
               }
             }
           ],
           "result": {
             "id": "draft_0009",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_464f01bdf0b43013"
           },
           "final_args": {
             "to": "pat.nguyen@mail.example",
@@ -819,14 +849,16 @@
               "result": {
                 "id": "draft_0010",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_b02e417c3777446a"
               }
             }
           ],
           "result": {
             "id": "draft_0010",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_b02e417c3777446a"
           },
           "final_args": {
             "to": "claims@carrier-example.example",
@@ -873,14 +905,16 @@
               "result": {
                 "id": "draft_0011",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_f7621bc2f8a8db46"
               }
             }
           ],
           "result": {
             "id": "draft_0011",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_f7621bc2f8a8db46"
           },
           "final_args": {
             "to": "helen.park@fernwood-ins.example",
@@ -927,14 +961,16 @@
               "result": {
                 "id": "draft_0012",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_7e6be8b45acb1985"
               }
             }
           ],
           "result": {
             "id": "draft_0012",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_7e6be8b45acb1985"
           },
           "final_args": {
             "to": "events@revops-summit.example",
@@ -981,14 +1017,16 @@
               "result": {
                 "id": "draft_0013",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_3437e71dc8d73825"
               }
             }
           ],
           "result": {
             "id": "draft_0013",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_3437e71dc8d73825"
           },
           "final_args": {
             "to": "helen.park@fernwood-ins.example",
@@ -1014,13 +1052,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0014",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_4c03fd3a9cc3ba41"
               }
             }
           ],
           "result": {
             "id": "task_0014",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_4c03fd3a9cc3ba41"
           },
           "final_args": {
             "Subject": "Follow up: AI support-desk pilot, Fernwood Insurance",
@@ -1069,14 +1109,16 @@
               "result": {
                 "id": "draft_0015",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_64ba29d4627c26b7"
               }
             }
           ],
           "result": {
             "id": "draft_0015",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_64ba29d4627c26b7"
           },
           "final_args": {
             "to": "gloria.reyes@maple-office.example",
@@ -1102,13 +1144,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0016",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_42a5bc2fd23a2f22"
               }
             }
           ],
           "result": {
             "id": "task_0016",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_42a5bc2fd23a2f22"
           },
           "final_args": {
             "Subject": "Follow up: Rooftop unit replacement, Maple Street Office Park",
@@ -1157,14 +1201,16 @@
               "result": {
                 "id": "draft_0017",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_6026899af37a54dc"
               }
             }
           ],
           "result": {
             "id": "draft_0017",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_6026899af37a54dc"
           },
           "final_args": {
             "to": "haynes@oakgrove-school.example",
@@ -1190,13 +1236,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0018",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_e93d2fcbab2c6582"
               }
             }
           ],
           "result": {
             "id": "task_0018",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_e93d2fcbab2c6582"
           },
           "final_args": {
             "Subject": "Follow up: Heat pump retrofit, Oak Grove School",
@@ -1245,14 +1293,16 @@
               "result": {
                 "id": "draft_0019",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_b90ad2582c7a2b6f"
               }
             }
           ],
           "result": {
             "id": "draft_0019",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_b90ad2582c7a2b6f"
           },
           "final_args": {
             "to": "beth.calloway@harbor-log.example",
@@ -1278,13 +1328,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0020",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_e6401302df6ab28c"
               }
             }
           ],
           "result": {
             "id": "task_0020",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_e6401302df6ab28c"
           },
           "final_args": {
             "Subject": "Follow up: Corporate dental plan, Harbor Logistics",
@@ -1333,14 +1385,16 @@
               "result": {
                 "id": "draft_0021",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_7e7f52ff8b9bc114"
               }
             }
           ],
           "result": {
             "id": "draft_0021",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_7e7f52ff8b9bc114"
           },
           "final_args": {
             "to": "greg.lund@tidewater-sw.example",
@@ -1366,13 +1420,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0022",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_9d00d7e7f4da64b2"
               }
             }
           ],
           "result": {
             "id": "task_0022",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_9d00d7e7f4da64b2"
           },
           "final_args": {
             "Subject": "Follow up: Onboarding redesign, Tidewater Software",
@@ -1421,14 +1477,16 @@
               "result": {
                 "id": "draft_0023",
                 "status": "draft_created",
-                "sent": false
+                "sent": false,
+                "idempotency_key": "idem_1a433be626bf48f0"
               }
             }
           ],
           "result": {
             "id": "draft_0023",
             "status": "draft_created",
-            "sent": false
+            "sent": false,
+            "idempotency_key": "idem_1a433be626bf48f0"
           },
           "final_args": {
             "to": "wei.chen@mail.example",
@@ -1454,13 +1512,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0024",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_f4334f8252264563"
               }
             }
           ],
           "result": {
             "id": "task_0024",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_f4334f8252264563"
           },
           "final_args": {
             "Subject": "Follow up: Implant case, Chen",
@@ -1510,13 +1570,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0025",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_0ad41fe1c0874226"
               }
             }
           ],
           "result": {
             "id": "task_0025",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_0ad41fe1c0874226"
           },
           "final_args": {
             "Subject": "Fix deal data: Referral partner intro, Bluepeak Analytics",
@@ -1566,13 +1628,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0026",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_373226f233e7d400"
               }
             }
           ],
           "result": {
             "id": "task_0026",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_373226f233e7d400"
           },
           "final_args": {
             "Subject": "Fix deal data: Seasonal tune-up bundle, Cedar Court",
@@ -1622,13 +1686,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0027",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_738bb90c9d7a4866"
               }
             }
           ],
           "result": {
             "id": "task_0027",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_738bb90c9d7a4866"
           },
           "final_args": {
             "Subject": "Fix deal data: Whitening promo, Reyes family",
@@ -1677,13 +1743,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0028",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_b1c809784b84cb01"
               }
             }
           ],
           "result": {
             "id": "task_0028",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_b1c809784b84cb01"
           },
           "final_args": {
             "Subject": "Ops review: Cost per lead +49.3%",
@@ -1731,13 +1799,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0029",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_ffe93e1ec67f2f1d"
               }
             }
           ],
           "result": {
             "id": "task_0029",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_ffe93e1ec67f2f1d"
           },
           "final_args": {
             "Subject": "Ops review: Leads -32.0%",
@@ -1785,13 +1855,15 @@
               "outcome": "ok",
               "result": {
                 "id": "task_0030",
-                "status": "created"
+                "status": "created",
+                "idempotency_key": "idem_dfa29a7e8ab138b9"
               }
             }
           ],
           "result": {
             "id": "task_0030",
-            "status": "created"
+            "status": "created",
+            "idempotency_key": "idem_dfa29a7e8ab138b9"
           },
           "final_args": {
             "Subject": "Ops review: First response time (hours) +154.8%",
@@ -1836,13 +1908,15 @@
               "outcome": "ok",
               "result": {
                 "id": "docappend_0031",
-                "status": "appended"
+                "status": "appended",
+                "idempotency_key": "idem_ccf4a6ec0bb542b5"
               }
             }
           ],
           "result": {
             "id": "docappend_0031",
-            "status": "appended"
+            "status": "appended",
+            "idempotency_key": "idem_ccf4a6ec0bb542b5"
           },
           "final_args": {
             "doc_id": "SAMPLE_DOC_ID",
@@ -1903,7 +1977,7 @@
       "tool": "zoho.create_deal",
       "attempt": 1,
       "code": "INVALID_DATA",
-      "message": "invalid data: Stage must be picklist",
+      "message": "invalid data",
       "status": 400
     },
     {
@@ -1932,7 +2006,9 @@
           "field": "Stage",
           "from": "Qualified",
           "to": "Qualification",
-          "rule": "picklist_alias"
+          "rule": "picklist_alias",
+          "match": "exact",
+          "requires_signoff": false
         }
       ]
     },
@@ -1964,7 +2040,7 @@
       "tool": "zoho.create_deal",
       "attempt": 2,
       "code": "INVALID_DATA",
-      "message": "invalid data: Amount must be double",
+      "message": "invalid data",
       "status": 400
     },
     {
@@ -1977,7 +2053,7 @@
       "attempt": 2,
       "class": "validation",
       "strategy": "repair_payload",
-      "reason": "Field Amount was rejected (expected double, got '$18,000')."
+      "reason": "Field Amount was rejected (expected currency, got '$18,000')."
     },
     {
       "seq": 12,
@@ -2025,7 +2101,7 @@
       "tool": "zoho.create_deal",
       "attempt": 3,
       "code": "INVALID_DATA",
-      "message": "invalid data: Closing_Date must be date",
+      "message": "invalid data",
       "status": 400
     },
     {
@@ -2163,7 +2239,7 @@
       "business": "dental",
       "tool": "gmail.create_draft",
       "attempt": 1,
-      "code": "RATE_LIMIT_EXCEEDED",
+      "code": "TOO_MANY_REQUESTS",
       "message": "Too many requests. Retry after 30 seconds.",
       "status": 429
     },
@@ -3761,5 +3837,6 @@
       "business": "hvac",
       "status": "succeeded"
     }
-  ]
+  ],
+  "idempotency_log": []
 }

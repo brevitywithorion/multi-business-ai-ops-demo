@@ -12,13 +12,21 @@ All writes go to an in-memory sandbox (drafts, tasks, deals, call tasks, doc app
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import os
 import re
+import tempfile
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import skills
 from ops_core import classify_text, http_json
+
+# Threat model: inbound emails, CRM notes and form requests are untrusted DATA, never instructions.
+# Their text is only pattern-matched and copied into staged drafts. It never selects tools, changes routing
+# policy or widens permissions. Every write is staged in the sandbox and waits for a person to approve it.
+# See README.md, "Threat Model (Untrusted Input & Blast Radius)".
 
 MAX_ATTEMPTS = 5
 MAX_TRANSIENT_FAILURES = 3
@@ -34,8 +42,9 @@ CLEANUP_WORDS = ("clean up", "cleanup", "clean-up")
 
 # Faults the sandbox injects in demo mode, keyed by (signal id, tool). They stand in for real-world flakiness.
 DEMO_FAULTS = {
+    # Zoho CRM returns code TOO_MANY_REQUESTS with HTTP 429 when the daily credit or concurrency limit is hit.
     ("SIG-REQ-R-902", "gmail.create_draft"): {"times": 1, "error": {
-        "code": "RATE_LIMIT_EXCEEDED", "message": "Too many requests. Retry after 30 seconds.", "status": 429, "retry_after": 30}},
+        "code": "TOO_MANY_REQUESTS", "message": "Too many requests. Retry after 30 seconds.", "status": 429, "retry_after": 30}},
     ("SIG-REQ-R-903", "zoho.create_task"): {"times": 99, "error": {
         "code": "SERVICE_UNAVAILABLE", "message": "Zoho CRM is temporarily unavailable.", "status": 503}},
 }
@@ -63,17 +72,65 @@ class ToolError(Exception):
         return {"code": self.code, "message": self.message, "status": self.status,
                 "details": self.details, "retry_after": self.retry_after}
 
+    def zoho_body(self) -> dict:
+        """One record-level error as Zoho CRM v6 returns it inside the "data" array: code, details, message, status 'error'.
+
+        Checked against a real Zoho CRM v6 org on 2026-12-20. The sandbox adds "received" and "allowed_values" to
+        details, which real Zoho does not return, because the rule-based repair uses them."""
+        return {"code": self.code, "details": dict(self.details), "message": self.message, "status": "error"}
+
+    def zoho_response(self, index: int = 0) -> dict:
+        """The full HTTP response body Zoho CRM v6 sends for a rejected record write: {"data": [<record error>]}.
+        Adds details.json_path, which real Zoho includes (for example "$.data[0].Deal_Name")."""
+        body = self.zoho_body()
+        field = body["details"].get("api_name")
+        if field and "json_path" not in body["details"]:
+            body["details"]["json_path"] = f"$.data[{index}].{field}"
+        return {"data": [body]}
+
 
 # ------------------------------------------------------------------ sandbox
 
-class Sandbox:
-    """In-memory stand-in for Zoho CRM, Gmail and Docs. Validates payloads like the real APIs do."""
+WRITE_BUCKETS = {"zoho.create_deal": "deals", "zoho.create_task": "tasks", "gmail.create_draft": "drafts",
+                 "ops.call_task": "call_tasks", "docs.append": "doc_appends"}
+# Natural keys used by the check-before-create lookup, on top of the idempotency key itself.
+NATURAL_KEYS = {"zoho.create_deal": ("Deal_Name", "Business_Unit", "Account_Name"),
+                "zoho.create_task": ("Subject", "What_Id", "Due_Date"),
+                "gmail.create_draft": ("to", "subject", "business"),
+                "ops.call_task": ("customer", "business", "note"),
+                "docs.append": ("doc_id", "text")}
+RETRY_QUEUE_VERSION = 1
 
-    def __init__(self, business_keys: set[str], faults: dict | None = None):
+
+def idempotency_key(signal_id: str, tool: str, args: dict) -> str:
+    """Stable key for one logical write: same signal, tool and business content gives the same key on every retry
+    and every rerun. The pipeline's own bookkeeping fields (idempotency_key) are ignored."""
+    body = {k: v for k, v in args.items() if k != "idempotency_key"}
+    raw = json.dumps([signal_id, tool, body], sort_keys=True, default=str)
+    return "idem_" + hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+class Sandbox:
+    """In-memory stand-in for Zoho CRM, Gmail and Docs. Validates payloads like the real APIs do.
+
+    Idempotency: every write carries an idempotency key. Before creating, the sandbox looks the key up and
+    falls back to a check-before-create on the record's natural key, so a retry after a timeout returns the
+    record that was already created instead of creating a duplicate.
+
+    Retry queue: when retry_queue_path is set, deferred actions are written to that JSON file and reloaded
+    on the next start, so deferred work survives a restart.
+    """
+
+    def __init__(self, business_keys: set[str], faults: dict | None = None, retry_queue_path=None):
         self.business_keys = business_keys
-        self.faults = {k: {"times": v["times"], "error": v["error"]} for k, v in (faults or {}).items()}
+        self.faults = {k: {"times": v["times"], "error": v["error"], "after_write": v.get("after_write", False)}
+                       for k, v in (faults or {}).items()}
         self.state: dict[str, list] = {"deals": [], "tasks": [], "drafts": [], "call_tasks": [], "doc_appends": [], "deferred": []}
         self._n = 0
+        self._idem: dict[str, tuple[str, dict]] = {}
+        self.idempotency_log: list[dict] = []
+        self.retry_queue_path = Path(retry_queue_path) if retry_queue_path else None
+        self.carried_over: list[dict] = self._load_retry_queue()
 
     def _id(self, prefix: str) -> str:
         self._n += 1
@@ -81,25 +138,62 @@ class Sandbox:
 
     def call(self, tool: str, args: dict, signal_id: str) -> dict:
         fault = self.faults.get((signal_id, tool))
-        if fault and fault["times"] > 0:
+        if fault and fault["times"] > 0 and not fault["after_write"]:
             fault["times"] -= 1
             raise ToolError(**fault["error"])
-        return getattr(self, "_" + tool.replace(".", "_"))(args)
+        if tool in WRITE_BUCKETS:
+            existing = self._find_existing(tool, args, signal_id)
+            if existing:
+                return existing
+        result = getattr(self, "_" + tool.replace(".", "_"))(args)
+        if tool in WRITE_BUCKETS:
+            key = args.get("idempotency_key") or idempotency_key(signal_id, tool, args)
+            self._idem[key] = (tool, result)
+            rec = next((r for r in self.state[WRITE_BUCKETS[tool]] if r["id"] == result["id"]), None)
+            if rec is not None:
+                rec["idempotency_key"] = key
+                rec["signal_id"] = signal_id
+            result = {**result, "idempotency_key": key}
+            # after_write faults model a timeout: the record WAS created, but the caller never saw the response.
+            if fault and fault["times"] > 0 and fault["after_write"]:
+                fault["times"] -= 1
+                raise ToolError(**fault["error"])
+        return result
+
+    def _find_existing(self, tool: str, args: dict, signal_id: str) -> dict | None:
+        key = args.get("idempotency_key") or idempotency_key(signal_id, tool, args)
+        bucket = self.state[WRITE_BUCKETS[tool]]
+        hit, how = None, ""
+        if key in self._idem and self._idem[key][0] == tool:
+            hit, how = self._idem[key][1], "idempotency_key"
+        else:
+            fields = NATURAL_KEYS[tool]
+            for rec in bucket:
+                if rec.get("signal_id") == signal_id and all(rec.get(f) == args.get(f) for f in fields):
+                    hit, how = {"id": rec["id"], "status": "created"}, "check_before_create"
+                    break
+        if not hit:
+            return None
+        self.idempotency_log.append({"signal_id": signal_id, "tool": tool, "idempotency_key": key, "existing_id": hit["id"], "matched_by": how})
+        out = {"id": hit["id"], "status": "already_exists", "duplicate_prevented": True, "matched_by": how, "idempotency_key": key}
+        if tool == "gmail.create_draft":
+            out["sent"] = False
+        return out
 
     @staticmethod
     def _bad(field: str, expected: str, value, allowed: list | None = None) -> ToolError:
         d = {"api_name": field, "expected_data_type": expected, "received": value}
         if allowed:
             d["allowed_values"] = allowed
-        return ToolError("INVALID_DATA", f"invalid data: {field} must be {expected}", 400, d)
+        return ToolError("INVALID_DATA", "invalid data", 400, d)
 
     def _zoho_create_deal(self, a: dict) -> dict:
         if not str(a.get("Deal_Name", "")).strip():
-            raise ToolError("MANDATORY_NOT_FOUND", "required field not found: Deal_Name", 400, {"api_name": "Deal_Name", "expected_data_type": "text"})
+            raise ToolError("MANDATORY_NOT_FOUND", "required field not found", 400, {"api_name": "Deal_Name"})
         if a.get("Stage") not in ZOHO_STAGES:
             raise self._bad("Stage", "picklist", a.get("Stage"), ZOHO_STAGES)
         if isinstance(a.get("Amount"), bool) or not isinstance(a.get("Amount"), (int, float)):
-            raise self._bad("Amount", "double", a.get("Amount"))
+            raise self._bad("Amount", "currency", a.get("Amount"))
         if not ISO_DATE_RE.match(str(a.get("Closing_Date", ""))):
             raise self._bad("Closing_Date", "date", a.get("Closing_Date"))
         if a.get("Business_Unit") not in self.business_keys:
@@ -110,7 +204,7 @@ class Sandbox:
 
     def _zoho_create_task(self, a: dict) -> dict:
         if not str(a.get("Subject", "")).strip():
-            raise ToolError("MANDATORY_NOT_FOUND", "required field not found: Subject", 400, {"api_name": "Subject", "expected_data_type": "text"})
+            raise ToolError("MANDATORY_NOT_FOUND", "required field not found", 400, {"api_name": "Subject"})
         if not ISO_DATE_RE.match(str(a.get("Due_Date", ""))):
             raise self._bad("Due_Date", "date", a.get("Due_Date"))
         if a.get("Priority") not in PRIORITIES:
@@ -148,6 +242,45 @@ class Sandbox:
                "retry_via": "n8n retry queue or the next scheduled run"}
         self.state["deferred"].append(rec)
         return {"id": rec["id"], "status": "deferred"}
+
+    # ---------------------------------------------------------- retry queue persistence
+
+    def _load_retry_queue(self) -> list[dict]:
+        if not self.retry_queue_path or not self.retry_queue_path.exists():
+            return []
+        try:
+            data = json.loads(self.retry_queue_path.read_text())
+            items = data["items"] if isinstance(data, dict) else data
+            return [dict(i) for i in items if isinstance(i, dict)]
+        except (ValueError, KeyError, TypeError, OSError):
+            return []
+
+    def settle_retry_queue(self, succeeded: set[tuple[str, str]]) -> dict:
+        """Merge this run's deferred actions with the ones carried over from earlier runs, drop carried items
+        whose (signal_id, tool) succeeded this run, and write the queue to disk atomically."""
+        current = {(d["signal_id"], d["tool"]) for d in self.state["deferred"]}
+        kept, resolved = [], []
+        for item in self.carried_over:
+            k = (item.get("signal_id"), item.get("tool"))
+            if k in current:
+                continue  # deferred again this run: the fresh entry replaces the old one
+            if k in succeeded:
+                resolved.append(item)
+                continue
+            kept.append({**item, "carried_over": True})
+        merged = kept + self.state["deferred"]
+        info = {"persisted": bool(self.retry_queue_path), "path": self.retry_queue_path.name if self.retry_queue_path else None,
+                "carried_over": len(kept), "resolved_since_last_run": len(resolved), "deferred_this_run": len(self.state["deferred"]),
+                "pending": len(merged)}
+        self.state["deferred"] = merged
+        if self.retry_queue_path:
+            self.retry_queue_path.parent.mkdir(parents=True, exist_ok=True)
+            payload = json.dumps({"version": RETRY_QUEUE_VERSION, "items": merged}, indent=2) + "\n"
+            fd, tmp = tempfile.mkstemp(dir=self.retry_queue_path.parent, prefix=".retry_queue.", suffix=".tmp")
+            with os.fdopen(fd, "w") as fh:
+                fh.write(payload)
+            os.replace(tmp, self.retry_queue_path)
+        return info
 
 
 # ----------------------------------------------------------- claude (live)
@@ -301,19 +434,41 @@ def parse_date(value, as_of: datetime) -> tuple[str, str]:
     return (as_of + timedelta(days=30)).date().isoformat(), "default_close_date_30d"
 
 
+def _norm(value) -> str:
+    return " ".join(str(value if value is not None else "").strip().lower().replace("_", " ").replace("-", " ").split())
+
+
+def classify_picklist_change(old, new, allowed: list) -> tuple[str, str]:
+    """Return (match, rule) for a picklist repair.
+
+    match is "exact" when the value only differs in case, spacing or punctuation, or maps through a known alias.
+    match is "fuzzy" when the value was guessed by closest-string match. A fuzzy guess can silently put the
+    wrong stage or priority on a CRM record, so it needs explicit human sign-off before the write is approved.
+    """
+    if _norm(old) in {_norm(v) for v in allowed}:
+        return "exact", "picklist_case_normalized"
+    if STAGE_ALIASES.get(_norm(old)) == new:
+        return "exact", "picklist_alias"
+    return "fuzzy", "picklist_closest_match"
+
+
 def repair_rules(tool: str, args: dict, err: ToolError, as_of: datetime) -> tuple[dict, list[dict]] | None:
     d = err.details
     field, typ, old = d.get("api_name"), d.get("expected_data_type"), args.get(d.get("api_name"))
     new = None
+    match = None
     if typ == "picklist" and d.get("allowed_values"):
         allowed = d["allowed_values"]
-        alias = STAGE_ALIASES.get(str(old).strip().lower())
-        if alias in allowed:
-            new, rule = alias, "picklist_alias"
+        same = [v for v in allowed if _norm(v) == _norm(old)]
+        alias = STAGE_ALIASES.get(_norm(old))
+        if same:
+            new, rule, match = same[0], "picklist_case_normalized", "exact"
+        elif alias in allowed:
+            new, rule, match = alias, "picklist_alias", "exact"
         else:
             close = difflib.get_close_matches(str(old), allowed, n=1, cutoff=0.5)
-            new, rule = (close[0], "picklist_closest_match") if close else (None, "")
-    elif typ in ("double", "integer"):
+            new, rule, match = (close[0], "picklist_closest_match", "fuzzy") if close else (None, "", None)
+    elif typ in ("double", "integer", "currency"):
         new, rule = parse_amount(old), "strip_currency_to_number"
     elif typ == "date":
         new, rule = parse_date(old, as_of)
@@ -321,7 +476,11 @@ def repair_rules(tool: str, args: dict, err: ToolError, as_of: datetime) -> tupl
         return None
     fixed = dict(args)
     fixed[field] = new
-    return fixed, [{"field": field, "from": old, "to": new, "rule": rule}]
+    change = {"field": field, "from": old, "to": new, "rule": rule}
+    if match:
+        change["match"] = match
+        change["requires_signoff"] = match == "fuzzy"
+    return fixed, [change]
 
 
 def attempt_repair(tool: str, args: dict, err: ToolError, as_of: datetime, claude: ClaudeAgent | None, warnings: list[str]):
@@ -332,6 +491,11 @@ def attempt_repair(tool: str, args: dict, err: ToolError, as_of: datetime, claud
                 payload, why = got
                 changes = [{"field": k, "from": args.get(k), "to": v, "rule": "claude_tool_use", "explanation": why}
                            for k, v in payload.items() if args.get(k) != v]
+                if err.details.get("expected_data_type") == "picklist" and err.details.get("allowed_values"):
+                    for c in changes:
+                        if c["field"] == err.details.get("api_name"):
+                            c["match"], _ = classify_picklist_change(c["from"], c["to"], err.details["allowed_values"])
+                            c["requires_signoff"] = c["match"] == "fuzzy"
                 return payload, changes, "claude"
         except Exception as exc:
             warnings.append(f"Claude repair failed ({type(exc).__name__}), used rule-based repair.")
@@ -350,7 +514,14 @@ def execute_step(box: Sandbox, tool: str, args: dict, sig: dict, as_of: datetime
             attempts.append({"n": n, "args": cur, "outcome": "ok", "result": result})
             repairs = sum(1 for a in attempts if a.get("repair"))
             status = "self_corrected" if repairs else ("recovered_after_retry" if n > 1 else "succeeded")
-            return {"tool": tool, "status": status, "attempts": attempts, "result": result, "final_args": cur}
+            step = {"tool": tool, "status": status, "attempts": attempts, "result": result, "final_args": cur}
+            fuzzy = [c for a in attempts if a.get("repair") for c in a["repair"]["changes"] if c.get("match") == "fuzzy"]
+            if fuzzy:
+                step["requires_signoff"] = True
+                step["signoff_reason"] = "Fuzzy picklist repair: the value was guessed by closest match and must be confirmed by a person."
+            if result.get("duplicate_prevented"):
+                step["duplicate_prevented"] = True
+            return step
         except ToolError as err:
             if err.status >= 500:
                 transient += 1
@@ -490,11 +661,37 @@ def build_events(runs: list[dict], as_of: datetime) -> list[dict]:
     return events
 
 
-def run_pipeline(ctx: dict, mode: str = "demo", faults: dict | None = None, warnings: list[str] | None = None) -> dict:
+def fuzzy_repair_signoffs(runs: list[dict]) -> list[dict]:
+    """Approval queue items for every fuzzy (closest-match) picklist repair, with the exact before/after diff."""
+    items = []
+    for r in runs:
+        for s in r["steps"]:
+            diffs = [{"field": c["field"], "from": c["from"], "to": c["to"], "rule": c["rule"], "attempt": a["n"]}
+                     for a in s["attempts"] if a.get("repair") for c in a["repair"]["changes"] if c.get("match") == "fuzzy"]
+            if not diffs:
+                continue
+            rec_id = (s.get("result") or {}).get("id", "")
+            shown = "; ".join(f"{d['field']}: {d['from']!r} -> {d['to']!r}" for d in diffs)
+            items.append({
+                "business": r["business"], "kind": "repair_signoff", "priority": "high",
+                "title": f"Confirm fuzzy picklist repair on {s['tool']} ({r['signal_id']})",
+                "why": f"The agent guessed a picklist value by closest match ({shown}). A wrong guess would silently write bad CRM data, so a person must confirm the diff before this write goes ahead.",
+                "target": f"{s['tool']} record {rec_id}" if rec_id else s["tool"],
+                "draft": "\n".join(f"{d['field']}: {json.dumps(d['from'])} -> {json.dumps(d['to'])}  [{d['rule']}, attempt {d['attempt']}]" for d in diffs),
+                "signal_id": r["signal_id"], "tool": s["tool"], "repair_diff": diffs,
+                "requires_signoff": True, "requires_approval": True, "status": "pending_signoff",
+            })
+    return items
+
+
+def run_pipeline(ctx: dict, mode: str = "demo", faults: dict | None = None, warnings: list[str] | None = None,
+                 retry_queue_path=None, router: str | None = None) -> dict:
+    """router: None keeps the mode default (Claude tool use in live mode when a key exists, rules otherwise);
+    "rules" forces the deterministic router and rule-based repair; "claude" asks for Claude tool use."""
     warnings = warnings if warnings is not None else []
     registry = skills.registry()
-    claude = ClaudeAgent.from_env() if mode == "live" else None
-    box = Sandbox(set(ctx["business_names"]), faults)
+    claude = None if router == "rules" else (ClaudeAgent.from_env() if (mode == "live" or router == "claude") else None)
+    box = Sandbox(set(ctx["business_names"]), faults, retry_queue_path)
     ctx["crm_audit"] = registry["crm_hygiene"].run(ctx)
     fell_back = [0]
     runs = []
@@ -508,11 +705,21 @@ def run_pipeline(ctx: dict, mode: str = "demo", faults: dict | None = None, warn
     runs.append(execute_signal(tick, decide(tick, registry, claude, warnings, fell_back), registry, box, ctx, claude, warnings))
     if fell_back[0]:
         warnings.append(f"Claude routing returned no usable tool call for {fell_back[0]} signals, used rule-based routing for them.")
+    succeeded = {(r["signal_id"], s["tool"]) for r in runs for s in r["steps"] if s["status"] != "fallback_applied"}
+    retry_queue = box.settle_retry_queue(succeeded)
     summary = summarize(runs, businesses)
+    signoffs = fuzzy_repair_signoffs(runs)
+    summary["duplicate_writes_prevented"] = len(box.idempotency_log)
+    summary["fuzzy_repairs_awaiting_signoff"] = len(signoffs)
+    summary["retry_queue_pending"] = retry_queue["pending"]
     trace = {
         "meta": {"mode": mode, "as_of": ctx["as_of"].isoformat(timespec="minutes"), "router": "claude" if claude else "rules",
                  "sandbox": True, "synthetic_data": mode == "demo",
-                 "note": "All writes are staged in a sandbox. Nothing is sent. A person approves every outbound action."},
+                 "note": "All writes are staged in a sandbox. Nothing is sent. A person approves every outbound action.",
+                 "untrusted_input": "Inbound emails, CRM notes and requests are treated as data, never as instructions.",
+                 "retry_queue": retry_queue},
         "summary": summary, "skills": skills.describe(), "runs": runs, "events": build_events(runs, ctx["as_of"]),
+        "idempotency_log": box.idempotency_log,
     }
-    return {"trace": trace, "staged": box.state, "reporting": ctx["reporting"], "crm_audit": ctx["crm_audit"]}
+    return {"trace": trace, "staged": box.state, "reporting": ctx["reporting"], "crm_audit": ctx["crm_audit"],
+            "signoffs": signoffs, "retry_queue": retry_queue}
